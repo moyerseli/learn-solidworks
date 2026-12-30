@@ -75,12 +75,24 @@ window.PROBLEMS = [
     "d": "Two circles with centers on a horizontal line, 70 apart: Ø40 and Ø24. These are the R20 and R12 arcs."
    },
    {
-    "d": "Draw two lines, each with a Tangent relation to both circles. Trim the inner arcs away."
+    "d": "Draw two lines, each with a Tangent relation to both circles: four in total. If the lines stay blue, one is missing. Then trim the inner arcs away."
    },
    {
     "d": "Add the Ø22 and Ø12 holes, Concentric. Extrude 1 mm and measure the face."
    }
-  ]
+  ],
+  "tol": 0.2,
+  "hint": [
+   [
+    2601.3,
+    "a"
+   ],
+   [
+    3241.3,
+    "b"
+   ]
+  ],
+  "hintt": "Your two slanted lines are not tangent to the arcs. Add a Tangent relation between each line and both arcs, four in total."
  },
  {
   "id": "sketch4",
@@ -1254,5 +1266,484 @@ window.PROBLEMS = [
    }
   ],
   "mesh": 1
+ },
+ {
+  "id": "tab",
+  "title": "Chassis tab",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "fsaeparts",
+   "relations"
+  ],
+  "mat": "AISI 4130 Steel",
+  "rho": 7850,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 20.34,
+  "b": 26.69,
+  "vary": "Move the hole to 45 mm from the tube center.",
+  "draw": "tab",
+  "steps": [
+   {
+    "t": "Outline",
+    "d": "Front Plane: R12 arc centered on the origin, a flat base 30 wide and 30 below it, joined by two lines Tangent to the arc. Extrude 3 mm, Mid Plane.",
+    "f": "Boss-Extrude",
+    "img": "p_tab1",
+    "m": 24.44
+   },
+   {
+    "t": "Cope",
+    "d": "Circle Ø25, centered 35 below the origin. Cut Through All, Both. This is the tube the tab gets welded to.",
+    "f": "Cut-Extrude",
+    "img": "p_tab2",
+    "m": 21.53
+   },
+   {
+    "t": "Bolt hole",
+    "d": "Ø8 on the origin. Cut Through All, Both.",
+    "f": "Cut-Extrude",
+    "img": "p_tab3",
+    "m": 20.34
+   }
+  ],
+  "mesh": 1
+ },
+ {
+  "id": "insert",
+  "title": "Threaded tube insert",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "fsaeparts",
+   "revolve"
+  ],
+  "mat": "AISI 4130 Steel",
+  "rho": 7850,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 23.82,
+  "b": 29.12,
+  "vary": "Make the spigot 25 mm long instead of 18.",
+  "draw": "insert",
+  "steps": [
+   {
+    "t": "Shoulder",
+    "d": "Ø16 x 8, the same size as the tube outside.",
+    "f": "Boss-Extrude",
+    "img": "p_insert1",
+    "m": 12.63
+   },
+   {
+    "t": "Spigot",
+    "d": "Ø13 x 18. It slides inside a Ø16 x 1.5 tube.",
+    "f": "Boss-Extrude",
+    "img": "p_insert2",
+    "m": 31.38
+   },
+   {
+    "t": "Tap drill",
+    "d": "Ø6.8 all the way through, ready for an M8 tap.",
+    "f": "Cut-Extrude",
+    "img": "p_insert3",
+    "m": 23.97
+   },
+   {
+    "t": "Lead-in",
+    "d": "1 mm x 45° chamfer on the outside of the spigot end.",
+    "f": "Chamfer",
+    "img": "p_insert4",
+    "m": 23.82
+   }
+  ],
+  "mesh": 1
+ },
+ {
+  "id": "cup",
+  "title": "Spherical bearing cup",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "fsaeparts",
+   "revolve"
+  ],
+  "mat": "AISI 4130 Steel",
+  "rho": 7850,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 80.5,
+  "b": 117.98,
+  "vary": "Make the outside Ø40 for a thicker wall.",
+  "draw": "cup",
+  "steps": [
+   {
+    "t": "Blank",
+    "d": "Ø36 x 20, Mid Plane. You can also do the whole cup as one revolve.",
+    "f": "Boss-Extrude",
+    "img": "p_cup1",
+    "m": 159.81
+   },
+   {
+    "t": "Bearing bore",
+    "d": "Ø26, 16 deep from the top.",
+    "f": "Cut-Extrude",
+    "img": "p_cup2",
+    "m": 93.12
+   },
+   {
+    "t": "Lip",
+    "d": "Ø22 through. The 4 mm lip left at the bottom stops the bearing.",
+    "f": "Cut-Extrude",
+    "img": "p_cup3",
+    "m": 81.19
+   },
+   {
+    "t": "Snap ring groove",
+    "d": "Ø27.6 x 1.3 wide, with its top edge 1.5 below the rim. Revolved Cut.",
+    "f": "Cut-Revolve",
+    "img": "p_cup4",
+    "m": 80.5
+   }
+  ],
+  "mesh": 1
+ },
+ {
+  "id": "rocker",
+  "title": "Suspension rocker (assembly)",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "asmjig",
+   "mates",
+   "assemblies"
+  ],
+  "mat": "AISI 4130 Steel",
+  "rho": 7850,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 354.33,
+  "b": 405.61,
+  "vary": "Lengthen the long arm from 70 to 85 mm on the side plate. Both copies should update.",
+  "draw": "rocker",
+  "steps": [
+   {
+    "t": "Pivot sleeve",
+    "d": "Its own part: Ø24 outside, Ø16 inside, 26 long, Mid Plane. Put its origin on the assembly origin.",
+    "f": "Component",
+    "img": "p_rocker1",
+    "m": 51.3
+   },
+   {
+    "t": "First side plate",
+    "d": "Its own part: outline tangent to R18, R12 and R12, 4 mm thick, with Ø24, 2X Ø8 and Ø22 holes. Mate it Concentric with the sleeve and Coincident with the sleeve’s end face.",
+    "f": "Component",
+    "img": "p_rocker2",
+    "m": 202.81
+   },
+   {
+    "t": "Second side plate",
+    "d": "Insert the same plate again. Concentric with the sleeve, Coincident with the other end face, and Concentric at one arm hole so the two plates line up.",
+    "f": "Component",
+    "img": "p_rocker3",
+    "m": 354.33
+   }
+  ],
+  "mesh": 1,
+  "note": "An assembly of three parts: one sleeve and two copies of the same side plate."
+ },
+ {
+  "id": "rockerjig",
+  "title": "Rocker weld jig: base",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "asmjig",
+   "jigs",
+   "context"
+  ],
+  "mat": "AISI 1020",
+  "rho": 7900,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 1487.95,
+  "b": 1658.59,
+  "vary": "The rocker’s long arm grows from 70 to 85 mm. The plate still ends 25 past the arm hole.",
+  "draw": "rockerjig",
+  "steps": [
+   {
+    "t": "Base plate",
+    "d": "On a plane 10 below the rocker. 12 thick, going down. The edges sit 35 and 25 past the holes.",
+    "f": "Boss-Extrude",
+    "img": "p_rockerjig1",
+    "m": 1478.88
+   },
+   {
+    "t": "Bosses",
+    "d": "Three Ø20 circles, Concentric with the rocker’s holes. Extrude Up To Surface: the bottom face of the rocker.",
+    "f": "Boss-Extrude",
+    "img": "p_rockerjig2",
+    "m": 1553.34
+   },
+   {
+    "t": "Pin holes",
+    "d": "Ø16 at the pivot and Ø8 at each arm, through everything.",
+    "f": "Cut-Extrude",
+    "img": "p_rockerjig3",
+    "m": 1500.92
+   },
+   {
+    "t": "Table holes",
+    "d": "Four Ø6.6 holes, 10 in from the edges.",
+    "f": "Cut-Extrude",
+    "img": "p_rockerjig4",
+    "m": 1487.95
+   }
+  ],
+  "mesh": 1,
+  "note": "Build it inside your <a href=\"#part-rocker\">Suspension rocker</a> assembly, so its holes come from the rocker’s holes. Weigh only the jig base."
+ },
+ {
+  "id": "arm",
+  "title": "Lower A-arm",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "aarm",
+   "weldments",
+   "mates"
+  ],
+  "mat": "AISI 4130 Steel",
+  "rho": 7850,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 414.84,
+  "b": 443.12,
+  "vary": "Move the outboard point out to 310 mm. The tubes and copes should update by themselves.",
+  "draw": "arm",
+  "steps": [
+   {
+    "t": "Cup on the point",
+    "d": "Sketch the three points first. Place the cup with its center on the outboard point.",
+    "f": "Component",
+    "img": "p_arm1",
+    "m": 80.5
+   },
+   {
+    "t": "Tubes",
+    "d": "Ø16 x 1.5 along each line, starting 38 from the inboard point (30 to the insert face, plus the 8 shoulder). End them with Up To Surface on the outside of the cup, which copes them.",
+    "f": "Boss-Extrude",
+    "img": "p_arm2",
+    "m": 367.2
+   },
+   {
+    "t": "Inserts",
+    "d": "One in each tube end, shoulder tight against the tube.",
+    "f": "Component",
+    "img": "p_arm3",
+    "m": 414.84
+   }
+  ],
+  "mesh": 1,
+  "note": "Uses your <a href=\"#part-cup\">Spherical bearing cup</a> and <a href=\"#part-insert\">Threaded tube insert</a> at their original sizes."
+ },
+ {
+  "id": "armjig",
+  "title": "A-arm weld jig",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "aarmjig",
+   "jigs",
+   "context"
+  ],
+  "mat": "6061 Alloy",
+  "rho": 2700,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 4893.06,
+  "b": 5038.68,
+  "vary": "Raise the arm plane from 40 to 60 mm above the plate bottom, for more torch room. Everything except the plate grows with it.",
+  "draw": "armjig",
+  "steps": [
+   {
+    "t": "Base plate",
+    "d": "Plane 40 below the arm. 400 x 360 plate, 12 thick, with its inboard edge 40 behind the inboard points.",
+    "f": "Boss-Extrude",
+    "img": "p_armjig1",
+    "m": 4665.6
+   },
+   {
+    "t": "Inboard blocks",
+    "d": "Rectangle 20 x 36, square to each tube. Its front face touches the insert’s end face. Extrude to 15 above the arm plane.",
+    "f": "Boss-Extrude",
+    "img": "p_armjig2",
+    "m": 4832.78
+   },
+   {
+    "t": "Bolt holes",
+    "d": "Ø8.4, Concentric with each insert. An M8 bolt pulls the insert tight against the block.",
+    "f": "Cut-Extrude",
+    "img": "p_armjig3",
+    "m": 4826.8
+   },
+   {
+    "t": "Outboard post",
+    "d": "Ø40 up to the bottom face of the cup, then Ø22 x 15 to locate the cup.",
+    "f": "Boss-Extrude",
+    "img": "p_armjig4",
+    "m": 4903.27
+   },
+   {
+    "t": "Clamp thread",
+    "d": "Ø6.8 x 20 deep in the top of the post, for an M8 clamp bolt.",
+    "f": "Cut-Extrude",
+    "img": "p_armjig5",
+    "m": 4901.31
+   },
+   {
+    "t": "Table holes",
+    "d": "Four Ø9 holes on 370 x 330.",
+    "f": "Cut-Extrude",
+    "img": "p_armjig6",
+    "m": 4893.06
+   }
+  ],
+  "mesh": 1,
+  "note": "Build it around your <a href=\"#part-arm\">Lower A-arm</a>. The arm’s center plane sits 40 above the bottom of the plate."
+ },
+ {
+  "id": "rotor",
+  "title": "Brake rotor",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "fsaeparts",
+   "patterns"
+  ],
+  "mat": "AISI 4130 Steel",
+  "rho": 7850,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 601.65,
+  "b": 620.59,
+  "vary": "Use 18 instances in the vent pattern instead of 24. The outer row then turns 10°, half a step.",
+  "draw": "rotor",
+  "steps": [
+   {
+    "t": "Ring",
+    "d": "Ø220 and Ø150 circles. Extrude 4 mm, Mid Plane.",
+    "f": "Boss-Extrude",
+    "img": "p_rotor1",
+    "m": 638.73
+   },
+   {
+    "t": "One lug",
+    "d": "20 wide, with a flat end 62 from the center. Merge it into the ring.",
+    "f": "Boss-Extrude",
+    "img": "p_rotor2",
+    "m": 646.76
+   },
+   {
+    "t": "Lug hole",
+    "d": "Ø8, 68 from the center.",
+    "f": "Cut-Extrude",
+    "img": "p_rotor3",
+    "m": 645.18
+   },
+   {
+    "t": "Pattern the lug",
+    "d": "Circular Pattern of both features, 6 instances.",
+    "f": "CirPattern",
+    "img": "p_rotor4",
+    "m": 677.41
+   },
+   {
+    "t": "Two vent holes",
+    "d": "Ø8 at radius 86, and Ø8 at radius 98 turned half a step (7.5°).",
+    "f": "Cut-Extrude",
+    "img": "p_rotor5",
+    "m": 674.25
+   },
+   {
+    "t": "Pattern the vents",
+    "d": "Circular Pattern, 24 instances.",
+    "f": "CirPattern",
+    "img": "p_rotor6",
+    "m": 601.65
+   }
+  ],
+  "mesh": 1
+ },
+ {
+  "id": "upright",
+  "title": "Front upright (simplified)",
+  "level": 6,
+  "kind": "part",
+  "les": [
+   "fsaeparts",
+   "extrude",
+   "relations"
+  ],
+  "mat": "6061 Alloy",
+  "rho": 2700,
+  "ask": "Mass",
+  "unit": "g",
+  "a": 775.38,
+  "b": 717.49,
+  "vary": "Open the bearing bore to Ø68. The Ø54 lip hole stays.",
+  "draw": "upright",
+  "steps": [
+   {
+    "t": "Main web",
+    "d": "Front Plane: Ø80 circle on the origin joined by tangent lines to R17 arcs 105 above and below. Extrude 14, Mid Plane.",
+    "f": "Boss-Extrude",
+    "img": "p_upright1",
+    "m": 497.68
+   },
+   {
+    "t": "Caliper arms",
+    "d": "Two more tangent links to R12 arcs at 72 across, 28 up and 28 down. Extrude 14, Mid Plane.",
+    "f": "Boss-Extrude",
+    "img": "p_upright2",
+    "m": 617.62
+   },
+   {
+    "t": "Hub",
+    "d": "Ø84 x 40, Mid Plane. It is 2 mm bigger all around than the web circle, so no faces line up by accident.",
+    "f": "Boss-Extrude",
+    "img": "p_upright3",
+    "m": 1009.32
+   },
+   {
+    "t": "Clevis blocks",
+    "d": "34 x 40 blocks centered on the two arc centers. From the front of the web back to 40 behind center.",
+    "f": "Boss-Extrude",
+    "img": "p_upright4",
+    "m": 1268.74
+   },
+   {
+    "t": "Slots",
+    "d": "24 tall, 38 deep from the back, so the A-arm’s bearing cup fits between two ears.",
+    "f": "Cut-Extrude",
+    "img": "p_upright5",
+    "m": 1100.13
+   },
+   {
+    "t": "Bearing bore",
+    "d": "Ø62 x 35 deep from the front, then Ø54 through to leave a lip.",
+    "f": "Cut-Extrude",
+    "img": "p_upright6",
+    "m": 783.91
+   },
+   {
+    "t": "Holes",
+    "d": "Ø8 down through both ears of each clevis, 22 behind center. Ø8.4 in each caliper arm.",
+    "f": "Cut-Extrude",
+    "img": "p_upright7",
+    "m": 775.38
+   }
+  ],
+  "mesh": 1,
+  "note": "A simplified practice part with no steering arm. It is not a finished design for a car."
  }
 ];

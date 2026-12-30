@@ -3,11 +3,11 @@
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const L = window.LESSONS, T = window.TRACKS, P = window.PROBLEMS;
 const order = T.flatMap(t => t.lessons), partById = Object.fromEntries(P.map(p => [p.id, p]));
-const thumb = { interface: 'v_iso', thinking: 'planes', extrude: 'ex4', revolve: 'rv3', fillets: 'fl2', holes: 'hw1', patterns: 'pl2', shell: 'sl4', refgeo: 'rg3', sweep: 'sw4', loft: 'lf3', equations: 'cf1', weldments: 'wd4', sheetmetal: 'sm4', surfaces: 'sf2', mates: 'mt4', assemblies: 'ax1', context: 'ct3', jigs: 'jg6', massprops: 'ms1', simulation: 'fe2', exam: 'p_mount' };
-const thumbSvg = { setup: 'options', pdm: 'pdm', gdt: 'g_pos', gdtmods: 'gdt_rule1', sketch: 'sk3', relations: 'rel_tangent', tools: 'tool_pattern', drawings: 'sheet', tolerances: 'gdt', troubleshoot: 'sk4' };
+const thumb = { interface: 'v_iso', thinking: 'planes', extrude: 'ex4', revolve: 'rv3', fillets: 'fl2', holes: 'hw1', patterns: 'pl2', shell: 'sl4', refgeo: 'rg3', sweep: 'sw4', loft: 'lf3', equations: 'cf1', weldments: 'wd4', sheetmetal: 'sm4', surfaces: 'sf2', mates: 'mt4', assemblies: 'ax1', context: 'ct3', jigs: 'jg6', massprops: 'ms1', simulation: 'fe2', exam: 'p_mount', hardpoints: 'hp1', fsaeparts: 'tb1', asmjig: 'rj6', aarm: 'aa4', aarmjig: 'wj5' };
+const thumbSvg = { setup: 'options', pdm: 'pdm', gdt: 'g_pos', gdtmods: 'gdt_rule1', sketch: 'sk3', relations: 'rel_tangent', tools: 'tool_pattern', drawings: 'sheet', tolerances: 'gdt', troubleshoot: 'sk4', loads: 'loads' };
 const lessonImg = id => thumb[id] ? `<img class="shot" src="img/${thumb[id]}.webp" alt="" loading="lazy">` : `<img class="paper" src="draw/${thumbSvg[id]}.svg" alt="" loading="lazy">`;
 const partImg = p => p.kind === 'part' || p.kind === 'asm' ? `<img class="shot" src="img/p_${p.id}.webp" alt="" loading="lazy">` : p.kind === 'sheet' ? '<img class="shot" src="img/sm3.webp" alt="" loading="lazy">' : p.kind === 'weld' ? '<img class="shot" src="img/wd3.webp" alt="" loading="lazy">' : p.kind === 'sim' ? '<img class="shot" src="img/fe1.webp" alt="" loading="lazy">' : `<img class="paper" src="draw/${p.draw}.svg" alt="" loading="lazy">`;
-const levels = ['', 'Level 1: sketches and simple extrudes', 'Level 2: turned parts and patterns', 'Level 3: combined features', 'Level 4: advanced shapes, assemblies and analysis', 'Level 5: jigs and parts built off other parts'];
+const levels = ['', 'Level 1: sketches and simple extrudes', 'Level 2: turned parts and patterns', 'Level 3: combined features', 'Level 4: advanced shapes, assemblies and analysis', 'Level 5: jigs and parts built off other parts', 'Level 6: Formula SAE'];
 const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /* ---------- progress: this browser first, then the viewer's own private record ---------- */
@@ -89,13 +89,13 @@ const pm = p => p ? `<div class="pm"><b>${p[0]}<i aria-hidden="true"><span style
 const pic = (src, alt, w) => `<img class="${/svg$/.test(src) ? 'paper' : 'shot'}${w ? ' wide' : ''}" src="${src}" alt="${alt || ''}" loading="lazy">`;
 const step = (s, i) => `<div class="step${s.img ? '' : ' tx'}">${s.img ? pic(/\//.test(s.img) ? s.img : `img/${s.img}.webp`, `Step ${i + 1}: ${s.t || ''}`) : ''}<div>${s.t ? `<h3><span class="n">${i + 1}</span> ${s.t}</h3>` : `<span class="n">${i + 1}</span>`}<p>${s.d}</p>${pm(s.panel)}</div></div>`;
 const block = b => b.p ? `<p>${b.p}</p>` : b.h ? `<h2>${b.h}</h2>`
-  : b.fig ? `<figure>${/(ui|sheet|options|pdm|gdt_frame|gdt_rule1)\.svg/.test(b.fig) ? `<button class="zoom" aria-label="Enlarge picture">${pic(b.fig, b.alt)}</button>` : pic(b.fig, b.alt)}<figcaption>${b.cap}</figcaption></figure>`
+  : b.fig ? `<figure>${/(ui|sheet|options|pdm|gdt_frame|gdt_rule1|loads)\.svg/.test(b.fig) ? `<button class="zoom" aria-label="Enlarge picture">${pic(b.fig, b.alt)}</button>` : pic(b.fig, b.alt)}<figcaption>${b.cap}</figcaption></figure>`
   : b.steps ? `<div>${b.steps.map(step).join('')}</div>`
   : b.grid ? `<div class="g">${b.grid.map(g => `<div>${pic(g.img, g.t)}<h3>${g.t}</h3><p>${g.d}</p></div>`).join('')}</div>`
   : b.list ? `<ul>${b.list.map(x => `<li>${x}</li>`).join('')}</ul>`
   : b.table ? `<div class="scroll"><table><thead><tr>${b.table.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
   : b.model ? `<div class="model" data-m="${b.model}" data-f="${b.fallback}"><div class="view"><img class="fb" src="${b.fallback}" alt=""></div><div class="ro" style="margin-top:14px"><b></b><span class="mut">${b.say}</span></div><input type="range" id="md-${b.model}" min="0" value="0" step="1" aria-label="Build step"></div>`
-  : b.chart ? chart() : b.mods ? mods() : b.calc ? calcBox() : b.keys ? keys()
+  : b.chart ? chart() : b.mods ? mods() : b.calc ? calcBox() : b.tube ? tubeBox() : b.keys ? keys()
   : b.tip ? `<div class="tip"><h3>Tip</h3><p>${b.tip}</p></div>` : b.avoid ? `<div class="avoid"><h3>Watch out</h3><p>${b.avoid}</p></div>` : '';
 const sideList = id => T.map(t => `<h3>${t.name}</h3>${t.lessons.map(l => `<a href="#lesson-${l}" class="${S.l[l] ? 'ok' : ''}"${l === id ? ' aria-current="page"' : ''}>${L[l].title}</a>`).join('')}`).join('');
 
@@ -108,6 +108,27 @@ const chart = () => GD.map(g => `<section class="gd"><h3 class="gh">${g.g}</h3><
 const mods = () => `<dl class="mods">${GMODS.map(m => `<div><dt><svg class="ic big" viewBox="0 0 24 24" aria-hidden="true">${m[0]}</svg></dt><dd><b>${m[1]}</b><br>${m[2]}</dd></div>`).join('')}</dl>`;
 const keys = () => `<div class="ref">${TEAMKEYS.map(([h, r]) => `<section><h3 style="margin-bottom:8px">${h}</h3><table><tbody>${r.map(x => `<tr><td><kbd>${x[0]}</kbd></td><td>${x[1]}${x[2] ? `<br><span class="mut" style="font-size:14px">replaces ${x[2]}</span>` : ''}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>`;
 const calcBox = () => `<form class="ans calc" id="gc"><div class="cg"><label>Feature<select id="gk"><option value="h">Hole or slot</option><option value="p">Pin or tab</option></select></label><label>Modifier<select id="gm"><option value="M">M (MMC)</option><option value="L">L (LMC)</option><option value="">None</option></select></label><label>Smallest allowed size<input id="g1" inputmode="decimal"></label><label>Biggest allowed size<input id="g2" inputmode="decimal"></label><label>Tolerance in the frame<input id="gt" inputmode="decimal"></label><label>Measured size<input id="ga" inputmode="decimal"></label></div><div id="go2" role="status"></div></form>`;
+/* tube in push or pull, plus a bolt in double shear */
+const TB = [['tO', 'Tube outside diameter (mm)', '16'], ['tW', 'Wall thickness (mm)', '1.5'], ['tL', 'Length, joint to joint (mm)', '322'], ['tF', 'Force in the tube (N)', '4000'], ['tS', 'Yield strength (MPa)', '305'], ['tE', 'Stiffness, E (GPa)', '200']];
+const BOLT = { M6: 20.1, M8: 36.6, M10: 58 };
+const tubeBox = () => `<form class="ans calc" id="tc"><div class="cg">${TB.map(t => `<label>${t[1]}<input id="${t[0]}" inputmode="decimal"></label>`).join('')}<label>Bolt, class 8.8<select id="tB">${Object.keys(BOLT).map(b => `<option>${b}</option>`).join('')}</select></label></div><div id="to2" role="status"></div></form>`;
+/* mm, N, MPa. Johnson's formula for short tubes, Euler's for long ones */
+function tubeCalc(D, w, L, F, Sy, E, bolt) {
+  const d = D - 2 * w, A = Math.PI / 4 * (D * D - d * d), I = Math.PI / 64 * (D ** 4 - d ** 4), sl = L / Math.sqrt(I / A), cc = Math.sqrt(2 * Math.PI ** 2 * E * 1000 / Sy), long = sl > cc;
+  const Pb = long ? Math.PI ** 2 * E * 1000 * I / (L * L) : A * Sy * (1 - Sy * sl * sl / (4 * Math.PI ** 2 * E * 1000)), Py = A * Sy, Ps = 2 * BOLT[bolt] * .6 * 800;
+  return { A, I, s: F / A, Pb, Py, Ps, fy: Py / F, fb: Pb / F, fs: Ps / F, long, g: A * L * 7.85e-3 };
+}
+function wireTube() {
+  if (!$('#tc')) return; const c = S.d._t = S.d._t || Object.fromEntries([...TB.map(t => [t[0], t[2]]), ['tB', 'M8']]), ids = Object.keys(c), n = x => Math.round(x).toLocaleString('en-US');
+  const run = () => {
+    for (const i of ids) c[i] = $('#' + i).value; local(); const v = TB.map(t => parseFloat(c[t[0]])), out = $('#to2');
+    if (!v.every(x => isFinite(x) && x > 0)) { out.innerHTML = '<p>Fill in every box with a number above zero.</p>'; return; }
+    if (v[1] * 2 > v[0]) { out.innerHTML = '<p class="fb2 n">The wall is thicker than half the tube.</p>'; return; }
+    const r = tubeCalc(...v, c.tB), m = Math.min(r.fy, r.fb, r.fs), who = m === r.fs ? 'the bolt' : m === r.fb ? 'buckling' : 'yielding';
+    out.innerHTML = `<div class="scroll"><table><thead><tr><th>Check</th><th>Fails at</th><th>Safety factor</th></tr></thead><tbody>${[['Tube yields', r.Py, r.fy], [`Tube buckles (${r.long ? 'long tube, Euler' : 'short tube, Johnson'})`, r.Pb, r.fb], [`${c.tB} bolt shears, double shear`, r.Ps, r.fs]].map(x => `<tr><td>${x[0]}</td><td style="white-space:nowrap">${n(x[1])} N</td><td>${x[2].toFixed(1)}</td></tr>`).join('')}</tbody></table></div><p class="fb2 ${m < 1 ? 'n' : ''}" style="margin-top:14px">${m < 1 ? `This fails: ${who} cannot carry the load.` : `The lowest safety factor is ${m.toFixed(1)}, from ${who}.`}</p><p class="mut" style="font-size:15px;margin-top:8px">Area ${r.A.toFixed(1)} mm², stress ${r.s.toFixed(1)} MPa, steel tube weighs ${r.g.toFixed(0)} g. The bolt check assumes threads in the cut.</p>`;
+  };
+  for (const i of ids) { $('#' + i).value = c[i]; $('#' + i).addEventListener('input', run); } $('#tc').onsubmit = e => e.preventDefault(); run();
+}
 const r3 = x => String(+x.toFixed(3));
 /* k: 'h' or 'p'; returns the numbers behind bonus tolerance and virtual condition */
 function geo(k, m, lo, hi, t, a) {
@@ -255,7 +276,7 @@ function lesson(id) {
     const r = $('input', m), n = $('b', m); if (!v) { r.remove(); n.remove(); return; }
     r.max = v.labels.length - 1; const f = () => { v.show(+r.value); n.textContent = v.labels[+r.value]; }; r.addEventListener('input', f); r.value = Math.min(2, v.labels.length - 1); f();
   });
-  wireCalc();
+  wireCalc(); wireTube();
   let right = 0;
   $('#qz').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const box = b.closest('.q'), q = l.quiz[+box.dataset.q], ok = +b.dataset.o === q.a;
@@ -265,15 +286,16 @@ function lesson(id) {
   };
 }
 function practice() {
-  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Practice</h1><p style="margin:16px 0 22px;font-size:18px">Model the part from its drawing, set the material, and enter its weight from Evaluate, Mass Properties. A part only counts as solved when the weight is right. All dimensions are in millimeters.</p><div class="row"><button class="pri" id="rnd">Pick one I have not solved</button><a class="btn" href="#weight">Take the Weight Test</a><a class="btn" href="#drills">Drills: GD&T and shortcuts</a></div></div></div><div class="band"><div class="in">${[1, 2, 3, 4, 5].map(n => `<div class="track"><h3>${levels[n]}</h3><div class="cards">${P.filter(p => p.level === n).map(partCard).join('')}</div></div>`).join('')}<div id="mw"></div></div></div>`;
+  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Practice</h1><p style="margin:16px 0 22px;font-size:18px">Model the part from its drawing, set the material, and enter its weight from Evaluate, Mass Properties. A part only counts as solved when the weight is right. All dimensions are in millimeters.</p><div class="row"><button class="pri" id="rnd">Pick one I have not solved</button><a class="btn" href="#weight">Take the Weight Test</a><a class="btn" href="#drills">Drills: GD&T and shortcuts</a></div></div></div><div class="band"><div class="in">${[1, 2, 3, 4, 5, 6].map(n => `<div class="track"><h3>${levels[n]}</h3><div class="cards">${P.filter(p => p.level === n).map(partCard).join('')}</div></div>`).join('')}<div id="mw"></div></div></div>`;
   const mw = $('#mw'), all = async () => { const l = await listPics(); if (!mw.isConnected) return; mw.innerHTML = l.length ? `<div class="track"><h3>My work</h3><div class="pcs">${l.map((x, i) => picCard(x, i, 1)).join('')}</div></div>` : ''; wirePics(mw, () => l, all); }; all();
   $('#rnd').onclick = () => { const left = P.filter(p => !solved(p)), a = left.length ? left : P; location.hash = 'part-' + a[Math.floor(Math.random() * a.length)].id; };
 }
-const DENS = [['AISI 1020', 7900], ['1060 or 6061 Alloy', 2700], ['Plain Carbon Steel', 7800], ['ABS', 1020], ['AISI 304', 8000], ['no material (1000 kg/m³)', 1000]];
+const DENS = [['AISI 1020', 7900], ['1060 or 6061 Alloy', 2700], ['Plain Carbon Steel', 7800], ['ABS', 1020], ['AISI 304', 8000], ['AISI 4130 Steel', 7850], ['no material (1000 kg/m³)', 1000]];
 function judge(p, v, which) {
   const t = which === 'a' ? p.a : p.b, tol = (p.tol || .5) / 100, near = Math.max(Math.abs(t) * tol, which === 'b' && p.kind === 'asm' ? .05 : 0);
   if (Math.abs(v - t) <= near) return [1, 'Correct.'];
   const f = (x, y) => Math.abs(x / y - 1) < .004;
+  if (p.hint && p.hint.some(h => h[1] === which && Math.abs(v / h[0] - 1) < .0012)) return [0, p.hintt];
   if (f(v * 1000, t)) return [0, 'That looks like kilograms. Enter grams.'];
   if (p.rho && (which === 'a' || p.kind === 'part')) for (const [n, d] of DENS) if (d !== p.rho && f(v * p.rho / d, t)) return [0, `Your shape is right, but the density matches ${n}. Set the material to ${p.mat}.`];
   if (p.kind === 'part' && which === 'a') {
@@ -319,7 +341,7 @@ function part(id) {
 }
 /* ---------- Weight Test: change a dimension and the material, then enter the right weight to move on ---------- */
 const V = window.VARIANTS, UN = { g: 1, kg: 1000, lb: 453.59237 };
-const MATS = [['AISI 1020', 7900], ['6061 Alloy', 2700], ['Plain Carbon Steel', 7800], ['AISI 304', 8000], ['ABS', 1020], ['1060 Alloy', 2700]];
+const MATS = [['AISI 1020', 7900], ['6061 Alloy', 2700], ['Plain Carbon Steel', 7800], ['AISI 304', 8000], ['ABS', 1020], ['1060 Alloy', 2700], ['AISI 4130 Steel', 7850]];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function newRound(lv, avoid) {
   const all = Object.keys(V).filter(k => partById[k] && (!lv || partById[k].level === lv)), ids = all.filter(k => k !== avoid), id = pick(ids.length ? ids : all);
@@ -338,7 +360,7 @@ function weight() {
   if (!S.d._w || !V[S.d._w.id] || !V[S.d._w.id].c[S.d._w.c] || !MATS[S.d._w.m]) newRound(0);
   const r = S.d._w, p = partById[r.id], [mat, rho] = MATS[r.m], w = S.w = S.w || { n: 0, s: 0, b: 0 };
   app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Weight Test</h1><p style="margin:16px 0 22px;font-size:18px">Model the part with the changes listed, then type in its weight. You can only move on when the weight is right.</p>
-  <div class="in2" id="lv" role="group" aria-label="Level">${['All levels', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'].map((t, i) => `<button data-l="${i}" aria-pressed="${i === r.lv}">${t}</button>`).join('')}</div></div></div>
+  <div class="in2" id="lv" role="group" aria-label="Level">${['All levels', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Level 6'].map((t, i) => `<button data-l="${i}" aria-pressed="${i === r.lv}">${t}</button>`).join('')}</div></div></div>
   <div class="band"><div class="in"><div class="part"><div><h2 style="margin-bottom:14px">${p.title}</h2><button class="zoom" aria-label="Enlarge drawing"><img class="paper" src="draw/${p.draw}.svg" alt="Dimensioned drawing of ${p.title}"></button><p class="mut" style="font-size:14.5px;margin-top:8px">Click the drawing to enlarge it.</p>${p.note ? `<div class="tip" style="margin-top:16px"><h3>Before you start</h3><p>${p.note}</p></div>` : ''}</div>
   <div><div class="ans"><h3>Build it as drawn, except</h3><ul class="chg"><li>${V[r.id].c[r.c][0]}</li><li>Material ${mat}, ${rho.toLocaleString('en-US')} kg/m³</li></ul>
   <form id="fw"><label for="iw">Weight</label><div class="in2"><input id="iw" inputmode="decimal" autocomplete="off"><select id="uw" aria-label="Unit">${Object.keys(UN).map(u => `<option${u === r.u ? ' selected' : ''}>${u}</option>`).join('')}</select><button class="pri" id="cw">Check weight</button></div><p class="fb2" role="status" id="rw"></p></form>
@@ -364,7 +386,7 @@ function weight() {
 function reference() {
   bar();
   app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Reference</h1><p style="margin-top:16px;font-size:18px">Default shortcuts, material densities, drill sizes, GD&T symbols and terms. Keep it open on a second screen.</p></div></div><div class="band"><div class="in"><div class="ref">${SHORTCUTS.map(([h, r]) => `<section><h2 style="font-size:22px;margin-bottom:10px">${h}</h2><table><tbody>${r.map(x => `<tr><td><kbd>${x[0]}</kbd></td><td>${x[1]}</td></tr>`).join('')}</tbody></table></section>`).join('')}
-  <section><h2 style="font-size:22px;margin-bottom:10px">Densities used here</h2><table><tbody>${[['1060 and 6061 Alloy', '2,700'], ['AISI 1020', '7,900'], ['AISI 304', '8,000'], ['Plain Carbon Steel', '7,800'], ['ABS', '1,020']].map(r => `<tr><td>${r[0]}</td><td>${r[1]} kg/m³</td></tr>`).join('')}</tbody></table><p class="mut" style="margin-top:10px;font-size:15px">If your library shows a different density, trust the number on the problem page. Copy the material into a custom library and edit the density.</p></section>
+  <section><h2 style="font-size:22px;margin-bottom:10px">Densities used here</h2><table><tbody>${[['1060 and 6061 Alloy', '2,700'], ['AISI 1020', '7,900'], ['AISI 304', '8,000'], ['AISI 4130 Steel', '7,850'], ['Plain Carbon Steel', '7,800'], ['ABS', '1,020']].map(r => `<tr><td>${r[0]}</td><td>${r[1]} kg/m³</td></tr>`).join('')}</tbody></table><p class="mut" style="margin-top:10px;font-size:15px">If your library shows a different density, trust the number on the problem page. Copy the material into a custom library and edit the density.</p></section>
   <section><h2 style="font-size:22px;margin-bottom:10px">Metric clearance and tap drills</h2><table><thead><tr><th>Thread</th><th>Clearance</th><th>Tap drill</th></tr></thead><tbody>${[['M3 x 0.5', '3.4', '2.5'], ['M4 x 0.7', '4.5', '3.3'], ['M5 x 0.8', '5.5', '4.2'], ['M6 x 1', '6.6', '5.0'], ['M8 x 1.25', '9.0', '6.8'], ['M10 x 1.5', '11.0', '8.5'], ['M12 x 1.75', '13.5', '10.2']].map(r => `<tr><td>${r[0]}</td><td>${r[1]} mm</td><td>${r[2]} mm</td></tr>`).join('')}</tbody></table></section></div>
   <h2 style="margin:52px 0 6px">GD&T symbols</h2><p class="mut" style="margin-bottom:16px">Pictures and details are in <a href="#lesson-gdt">the GD&T lesson</a>.</p><div class="symg">${GD.map(g => `<section><h3>${g.g}</h3>${[...new Map(g.rows.map(r => [r.sym, r])).values()].map(r => `<div>${ic(r.sym)} ${r.n}${r.old ? ' <span class="mut">(removed 2018)</span>' : ''}</div>`).join('')}</section>`).join('')}</div>
   <h2 style="margin:52px 0 6px">Team shortcuts (optional)</h2><p class="mut" style="margin-bottom:16px">A custom set, not the defaults above. <a href="#lesson-setup">How to load it</a>.</p>${keys()}

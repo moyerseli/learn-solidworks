@@ -421,5 +421,202 @@ window.VARIANTS = {
     251880.0
    ]
   ]
+ },
+ "tab": {
+  "v0": 2591.54,
+  "c": [
+   [
+    "Hole 30 mm from the tube center",
+    2187.56
+   ],
+   [
+    "Hole 40 mm from the tube center",
+    2995.8
+   ],
+   [
+    "Hole 50 mm from the tube center",
+    3804.8
+   ],
+   [
+    "Hole 55 mm from the tube center",
+    4209.44
+   ]
+  ]
+ },
+ "insert": {
+  "v0": 3034.07,
+  "c": [
+   [
+    "Spigot 12 mm long",
+    2455.57
+   ],
+   [
+    "Spigot 15 mm long",
+    2744.82
+   ],
+   [
+    "Spigot 22 mm long",
+    3419.73
+   ],
+   [
+    "Spigot 30 mm long",
+    4191.05
+   ]
+  ]
+ },
+ "cup": {
+  "v0": 10254.56,
+  "c": [
+   [
+    "Outside diameter Ø34",
+    8055.45
+   ],
+   [
+    "Outside diameter Ø38",
+    12579.34
+   ],
+   [
+    "Outside diameter Ø42",
+    17605.89
+   ]
+  ]
+ },
+ "rocker": {
+  "v0": 45137.85,
+  "c": [
+   [
+    "Long arm 65 mm from the pivot, on both plates",
+    42981.53
+   ],
+   [
+    "Long arm 75 mm from the pivot, on both plates",
+    47305.52
+   ],
+   [
+    "Long arm 80 mm from the pivot, on both plates",
+    49483.22
+   ],
+   [
+    "Long arm 90 mm from the pivot, on both plates",
+    53864.2
+   ],
+   [
+    "Long arm 100 mm from the pivot, on both plates",
+    58273.24
+   ]
+  ]
+ },
+ "rockerjig": {
+  "v0": 188347.56,
+  "c": [
+   [
+    "Rocker’s long arm 65 mm, plate still ends 25 mm past that hole",
+    181147.56
+   ],
+   [
+    "Rocker’s long arm 75 mm, plate still ends 25 mm past that hole",
+    195547.56
+   ],
+   [
+    "Rocker’s long arm 80 mm, plate still ends 25 mm past that hole",
+    202747.56
+   ],
+   [
+    "Rocker’s long arm 90 mm, plate still ends 25 mm past that hole",
+    217147.56
+   ],
+   [
+    "Rocker’s long arm 100 mm, plate still ends 25 mm past that hole",
+    231547.56
+   ]
+  ]
+ },
+ "arm": {
+  "v0": 52845.56,
+  "c": [
+   [
+    "Outboard point 240 mm out from the inboard points",
+    48192.79
+   ],
+   [
+    "Outboard point 255 mm out from the inboard points",
+    49914.13
+   ],
+   [
+    "Outboard point 265 mm out from the inboard points",
+    51077.97
+   ],
+   [
+    "Outboard point 295 mm out from the inboard points",
+    54636.66
+   ],
+   [
+    "Outboard point 305 mm out from the inboard points",
+    55842.46
+   ]
+  ]
+ },
+ "armjig": {
+  "v0": 1812244.79,
+  "c": [
+   [
+    "Arm plane 55 mm above the plate bottom",
+    1852694.34
+   ],
+   [
+    "Arm plane 65 mm above the plate bottom",
+    1879660.71
+   ],
+   [
+    "Arm plane 70 mm above the plate bottom",
+    1893143.9
+   ],
+   [
+    "Arm plane 80 mm above the plate bottom",
+    1920110.27
+   ]
+  ]
+ },
+ "rotor": {
+  "v0": 76642.95,
+  "c": [
+   [
+    "12 holes in each vent row, outer row still turned half a step",
+    81468.44
+   ],
+   [
+    "16 holes in each vent row, outer row still turned half a step",
+    79859.94
+   ],
+   [
+    "20 holes in each vent row, outer row still turned half a step",
+    78251.45
+   ],
+   [
+    "30 holes in each vent row, outer row still turned half a step",
+    74230.21
+   ]
+  ]
+ },
+ "upright": {
+  "v0": 287176.62,
+  "c": [
+   [
+    "Bearing bore Ø58",
+    300371.3
+   ],
+   [
+    "Bearing bore Ø65",
+    276703.33
+   ],
+   [
+    "Bearing bore Ø70",
+    258148.3
+   ],
+   [
+    "Bearing bore Ø72",
+    250341.44
+   ]
+  ]
  }
 };

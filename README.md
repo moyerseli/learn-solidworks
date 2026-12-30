@@ -1,6 +1,6 @@
 # Learn SolidWorks
 
-An illustrated SolidWorks course that runs in the browser: 32 short lessons, 26 practice problems with dimensioned drawings, a Weight Test where you can only move on once your part's weight is right, a GD&T symbol chart, and quick drills.
+An illustrated SolidWorks course that runs in the browser: 38 short lessons (with a Formula SAE section), 35 practice problems with dimensioned drawings, a Weight Test where you can only move on once your part's weight is right, a GD&T symbol chart, and quick drills.
 
 Site: https://moyerseli.github.io/learn-solidworks/
 
@@ -22,6 +22,6 @@ Progress and the pictures you add under "My work" are saved in your browser, so 
 
 ## Regenerating the parts
 
-Needs Python with `cadquery`, `vtk`, `numpy` and `Pillow`. From `source/`, run `python3 parts.py`, `sketches.py`, `lessons.py`, `build.py`, `jigs.py`, then `variants.py`. `gdt_diagrams.py` draws the GD&T pictures and needs no extra packages.
+Needs Python with `cadquery`, `vtk`, `numpy` and `Pillow`. From `source/`, run `python3 parts.py`, `sketches.py`, `lessons.py`, `build.py`, `jigs.py`, `fsae.py`, then `variants.py`. `gdt_diagrams.py` draws the GD&T pictures and needs no extra packages.
 
 Independent study material, not affiliated with Dassault Systèmes. SOLIDWORKS is their trademark. The pictures come from CAD models made for this course and are not screenshots.

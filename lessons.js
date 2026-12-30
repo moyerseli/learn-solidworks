@@ -8,6 +8,7 @@ window.TRACKS = [
   { id: 'asm', name: 'Assemblies', lessons: ['mates', 'assemblies', 'context', 'jigs', 'pdm'] },
   { id: 'draw', name: 'Drawings', lessons: ['drawings', 'tolerances', 'gdt', 'gdtmods'] },
   { id: 'check', name: 'Check, fix and analyze', lessons: ['massprops', 'troubleshoot', 'simulation', 'exam'] },
+  { id: 'fsae', name: 'Formula SAE', lessons: ['hardpoints', 'fsaeparts', 'asmjig', 'aarm', 'aarmjig', 'loads'] },
 ];
 
 window.LESSONS = {
@@ -431,6 +432,7 @@ jigs: { title: 'Design a jig around a part', blurb: 'Locate it, hold it, guide t
   { h: 'Real-world gaps' },
   { p: 'Your links give exact contact. Add clearance on purpose where things must slide or come apart.' },
   { table: { head: ['Where', 'Starting point'], rows: [['Pin the part pushes against', 'Tangent, no gap'], ['Pin that goes into a hole in the part', '0.05 to 0.1 mm smaller than the hole'], ['Guide post in its plate', 'Sliding fit, such as H7/g6'], ['Drill bushing in its plate', 'Press fit, such as H7/p6'], ['Bushing to workpiece', 'About half to one drill diameter if chips need to escape, or touching for best accuracy'], ['3D printed jig', '0.2 to 0.3 mm per side, then test']] } },
+  { p: 'Working from a whole assembly instead of one part? <a href="#lesson-asmjig">Make an assembly, then its jig</a> goes through that from start to finish.' },
   { h: 'Weld fixtures' },
   { fig: 'img/p_weldjig6.webp', alt: 'Weld fixture with two V blocks holding a tube and a post holding two tabs', cap: 'V blocks center a tube of any size on one plane. The post sets the gap between two tabs, and a pin keeps their holes in line.' },
   { list: [
@@ -575,6 +577,8 @@ troubleshoot: { title: 'When things break', blurb: 'Read the errors, fix the fir
     ['Brown sketch items', 'Dangling: the edge they used is gone', 'Drag the red point onto a new edge, or delete and re-add'],
     ['(+) by a sketch', 'Over defined', 'Open it and use SketchXpert, Diagnose'],
     ['(-) by a sketch', 'Under defined', 'Drag to see what moves'],
+    ['Blue line that touches an arc', 'It is attached, but can slide along the arc', 'Add a Tangent relation between the line and the arc'],
+    ['Blue ends on a centerline', 'Its length is not set', 'Drag the ends onto points you already have, or add a dimension'],
     ['Rebuild stoplight icon', 'Changes not yet applied', 'Ctrl + B, or Ctrl + Q to rebuild everything']] } },
   { h: 'A routine that works' },
   { steps: [
@@ -617,6 +621,138 @@ exam: { title: 'Speed and the CSWA exam', blurb: 'Work faster, then prove it.', 
  ], quiz: [
   { q: 'Which exam section carries the most points?', o: ['Drafting', 'Basic parts', 'Advanced parts', 'Assemblies'], a: 3, w: 'Four questions at 30 points each: 120 of 240.' },
   { q: 'What should you do before the first sketch?', o: ['Add fillets', 'Set units and material', 'Save as a drawing', 'Turn on Simulation'], a: 1, w: 'Wrong units or material make every answer wrong, even with perfect geometry.' } ] },
+
+hardpoints: { title: 'Suspension points', blurb: 'One skeleton file that every suspension part follows.', blocks: [
+  { p: 'Suspension design starts as a list of points in space, not as parts. Each point is the center of a joint. Put them all in one skeleton part, and build the A-arms, tabs and uprights off it. When a point moves, everything moves.' },
+  { fig: 'img/hp1.webp', alt: 'Lines joining the suspension points of one corner, with the points labeled', cap: 'One corner. Blue lines are A-arms, green is the tie rod and black runs through the upright.' },
+  { h: 'Build the skeleton' },
+  { steps: [
+    { t: 'Agree on the axes', d: 'Use the same origin and axes as the rest of the car, and write them down. These lessons use a simple local origin so the numbers stay small.' },
+    { t: 'Add the points', d: 'New part. Insert, 3D Sketch, then Point. Type X, Y and Z in the PropertyManager and add a Fix relation, or dimension each point to the three main planes.', panel: ['Point', [['X', '160.00'], ['Y', '0.00'], ['Z', '0.00'], ['Relation', 'Fix']]] },
+    { t: 'Join them', d: 'Draw a line for each tube. The end of a line is the center of a joint, not the end of the metal.' },
+    { t: 'Add a plane for each arm', d: 'Reference Geometry, Plane, then pick the arm’s three points. Name it “Lower arm plane”. The arm and its jig are both built on it.', img: 'img/hp2.webp', panel: ['Plane1', [['First Reference', 'Inboard point 1'], ['Second Reference', 'Inboard point 2'], ['Third Reference', 'Outboard point']]] },
+    { t: 'Use it first', d: 'Insert the skeleton as the first component of every suspension assembly. Mate parts to its points and planes, not to each other.' } ] },
+  { h: 'Practice points' },
+  { p: 'These match the pictures and the A-arm problem. They are for practice and are not a tuned suspension.' },
+  { table: { head: ['Point', 'X', 'Y', 'Z'], rows: [['Lower inboard front', '-160', '0', '0'], ['Lower inboard rear', '160', '0', '0'], ['Lower outboard', '0', '0', '280'], ['Upper inboard front', '-130', '210', '60'], ['Upper inboard rear', '130', '210', '60'], ['Upper outboard', '0', '210', '280'], ['Tie rod inboard', '90', '60', '20'], ['Tie rod outboard', '75', '60', '285']] } },
+  { tip: 'Keep the real numbers in one place, such as a design table or the equations file. If two people type points by hand, the car ends up with two suspensions.' },
+ ], quiz: [
+  { q: 'What does a suspension point mark?', o: ['The end of a tube', 'The center of a joint', 'A bolt head', 'The tire contact patch'], a: 1, w: 'Tubes stop short of it to leave room for the bearing or rod end.' },
+  { q: 'What goes into a suspension assembly first?', o: ['The upright', 'The wheel', 'The frame tabs', 'The skeleton'], a: 3, w: 'Everything else is mated to its points and planes.' } ] },
+
+fsaeparts: { title: 'Tabs, inserts, cups and uprights', blurb: 'The small parts that hold an A-arm on the car.', blocks: [
+  { p: 'Most suspension parts are simple. What matters is which feature you start from, so each part begins at the joint center.' },
+  { fig: 'img/aa5.webp', alt: 'Two A-arms, an upright and a brake rotor assembled as one corner', cap: 'The parts from this section put together as one corner.' },
+  { h: 'Chassis tabs' },
+  { grid: [
+    { img: 'img/tb1.webp', t: 'Double shear', d: 'A tab on each side of the rod end. The bolt is held at both ends and is cut in two places, so each cut carries half the load.' },
+    { img: 'img/tb2.webp', t: 'Single shear', d: 'Held on one side only. The bolt hangs off the tab, so it bends as well as shears.' } ] },
+  { list: [
+    'Put the origin at the bolt hole. Draw the tube as a circle at the right distance and cut with it. That curved cut is called a cope.',
+    'Make the outline tangent to an arc around the hole, so the metal around the bolt stays even.',
+    'Leave space beside the rod end for spacers. They let the joint swivel without hitting the tab.'] },
+  { h: 'Inserts and bearing cups' },
+  { grid: [
+    { img: 'img/p_insert.webp', t: 'Tube insert', d: 'Turned on a lathe. The spigot slides in the tube, the shoulder is welded to it, and the rod end threads into the middle.' },
+    { img: 'img/p_cup.webp', t: 'Bearing cup', d: 'Holds the spherical bearing. A lip stops it on one side and a snap ring on the other. Press the bearing in after welding, because heat ruins it.' } ] },
+  { h: 'Uprights and rotors' },
+  { grid: [
+    { img: 'img/p_upright.webp', t: 'Upright', d: 'Start at the wheel bearing. Then add the upper and lower joints, then the caliper mounts. Join them with a web, and lighten it last.' },
+    { img: 'img/p_rotor.webp', t: 'Brake rotor', d: 'Model one lug and one pair of vent holes, then pattern them. Change the count later with one number.' } ] },
+  { h: 'Rules to look up' },
+  { p: 'Your team follows the rulebook for its own competition year. Before you finalize a joint, find these topics in it:' },
+  { list: ['Critical fasteners: which bolt grades are allowed, and how they must be locked.', 'Spherical bearings and rod ends in the suspension and steering: they need double shear, or a bolt head or washer big enough to keep the arm on if the bearing fails.', 'Thread engagement, and how much thread must show past the nut.', 'Jam nuts on adjustable rod ends.'] },
+  { p: 'The current rulebook is on <a href="https://www.fsaeonline.com" target="_blank" rel="noopener">fsaeonline.com</a>.' },
+  { avoid: 'The parts here are for practice. Real suspension parts can hurt someone when they fail, so have your loads and drawings checked by your team before anything is made.' },
+ ], quiz: [
+  { q: 'Why use two tabs at a joint instead of one?', o: ['It is easier to weld', 'It looks better', 'The bolt shears in two places and does not hang off one side', 'It weighs less'], a: 2, w: 'That is double shear.' },
+  { q: 'When does the spherical bearing go into the cup?', o: ['After welding', 'Before welding', 'Before the tubes are cut', 'It is welded in'], a: 0, w: 'Welding heat would ruin the bearing and its liner.' } ] },
+
+asmjig: { title: 'Project: make an assembly, then its jig', blurb: 'Build a rocker from three parts, then build the jig that holds it.', blocks: [
+  { p: 'This project goes all the way through once: make the parts, put them together, then design a jig from the finished assembly. It uses a suspension rocker, the part that turns pushrod motion into shock motion. The same steps work for any welded assembly.' },
+  { fig: 'img/rk0.webp', alt: 'Exploded rocker with a pivot sleeve between two identical side plates', cap: 'Three pieces, but only two part files. The side plate is used twice.' },
+  { h: 'Part 1: the assembly' },
+  { steps: [
+    { t: 'Sleeve first', d: 'Model the sleeve centered on its own origin. New assembly, insert it, and click the green check without placing it. It lands on the assembly origin and is fixed.', img: 'img/rk1.webp' },
+    { t: 'First side plate', d: 'Insert the plate. Mate its big hole Concentric to the sleeve, and its outer face Coincident to the sleeve’s end face so they are flush.', img: 'img/rk2.webp', panel: ['Coincident1', [['Mate Selections', 'Plate face, sleeve end'], ['Alignment', 'Aligned']]] },
+    { t: 'Second side plate', d: 'Hold Ctrl and drag the plate to copy it. Add the same two mates at the other end. Then make one pair of arm holes Concentric, or the plates can turn separately.', img: 'img/rk3.webp' },
+    { t: 'Check it', d: 'Run Interference Detection. Then check the weight against the <a href="#part-rocker">practice problem</a>. Fix mistakes now, because the jig copies whatever is here.' } ] },
+  { h: 'Part 2: plan the jig' },
+  { p: 'Ask three questions before you sketch anything.' },
+  { table: { head: ['Question', 'Answer for the rocker'], rows: [['What has to be right on the car?', 'The three hole centers and the gap between the plates'], ['So what does the jig hold?', 'A pin through each hole, and spacers that set the gap'], ['How does it come out?', 'Straight up, once the pins are pulled']] } },
+  { h: 'Part 3: build the jig from the assembly' },
+  { steps: [
+    { t: 'Make a jig assembly', d: 'New assembly. Insert the finished rocker assembly at the origin. Keeping the jig in its own file leaves the rocker clean for the car.' },
+    { t: 'Add a plane under it', d: 'Reference Geometry, Plane, 10 mm below the bottom plate. That gap leaves room to weld.', img: 'img/rj1.webp', panel: ['Plane1', [['First Reference', 'Bottom plate face'], ['Offset distance', '10.00 mm'], ['Flip offset', 'On']]] },
+    { t: 'Base plate', d: 'Insert Components, New Part, and pick that plane. Dimension the edges from the rocker’s holes, so the base grows when the rocker does. Extrude 12 mm down.', img: 'img/rj2.webp' },
+    { t: 'Bosses', d: 'Sketch three Ø20 circles, each Concentric with a rocker hole. Extrude Up To Surface and pick the rocker’s bottom face.', img: 'img/rj3.webp', panel: ['Boss-Extrude2 ->', [['Direction 1', 'Up To Surface'], ['Face', 'Rocker bottom'], ['Merge result', 'On']]] },
+    { t: 'Pin and table holes', d: 'Cut a hole through each boss to match the rocker’s holes. Add four holes to bolt the jig to a table.', img: 'img/rj4.webp' },
+    { t: 'Pins and spacers', d: 'Add a pin for each hole. Two 18 mm spacer sleeves keep the plates apart. Use steel pins, because they get pulled out many times.', img: 'img/rj5.webp' },
+    { t: 'Load it up', d: 'Make an exploded view in the order you would load the parts. If a part cannot get in, or cannot get out once it is welded, change the jig now.', img: 'img/rj7.webp' },
+    { t: 'Test the links', d: 'Open the side plate, change the long arm from 70 to 85 mm and rebuild. The boss, pin hole and base edge should all move.', img: 'img/rj6.webp' } ] },
+  { h: 'Step through it in 3D' },
+  { model: 'rockerasm', fallback: 'img/rj6.webp', say: 'Drag the bar: first the assembly, then the jig.' },
+  { h: 'Using it' },
+  { list: ['Real pins need a little clearance. Start about 0.05 mm under the hole size.', 'Tack the top joint in the jig. Pull the arm pins, lift the rocker off, and slide the spacers out sideways.', 'Weld a little at a time on opposite sides, and put it back in the jig to check it.', 'Ream the pivot and arm holes to size after welding, because welds shrink.'] },
+  { tip: 'Most assemblies need more than one jig. You might cut tubes in a notching jig, weld in a second one, then use a plate with pins as a go or no-go check.' },
+ ], quiz: [
+  { q: 'What should you finish before starting the jig?', o: ['The jig drawing', 'The assembly, checked for interference', 'The welds', 'The table holes'], a: 1, w: 'The jig is built off the assembly, so it copies any mistake in it.' },
+  { q: 'What decides where the jig’s pins go?', o: ['The rocker’s holes', 'The middle of the base plate', 'The outside edge of the plates', 'The table holes'], a: 0, w: 'The holes are what must be right on the car, so the pins are Concentric with them.' },
+  { q: 'Why does the rocker sit 10 mm above the base?', o: ['To make the jig heavier', 'To look like the car', 'To leave room for welding', 'To make the pins longer'], a: 2, w: 'You also need a gap so you do not weld the part to the jig.' } ] },
+
+aarm: { title: 'Build an A-arm', blurb: 'Two tubes, two inserts and a bearing cup on three points.', blocks: [
+  { p: 'An A-arm is a triangle between three suspension points. Build it as an assembly: a cup at the outboard point, a tube along each line, and a threaded insert in each inboard end.' },
+  { fig: 'img/aa4.webp', alt: 'Finished A-arm with a rod end at each inboard end', cap: 'The finished arm. The rod ends screw into the inserts and are not part of the weld.' },
+  { h: 'Build it step by step' },
+  { steps: [
+    { t: 'Skeleton', d: 'Start with the three points, the two lines and the arm plane from <a href="#lesson-hardpoints">the skeleton lesson</a>.', img: 'img/hp2.webp' },
+    { t: 'Bearing cup', d: 'Insert the cup. Make its center Coincident with the outboard point and its middle plane Coincident with the arm plane.', img: 'img/aa1.webp' },
+    { t: 'Tubes', d: 'New Part in the assembly. Make a plane normal to the line, 38 mm from the inboard point. Sketch Ø16 and Ø13 circles on the line. Extrude Up To Surface and pick the outside of the cup.', img: 'img/aa2.webp', panel: ['Boss-Extrude1 ->', [['Direction 1', 'Up To Surface'], ['Face', 'Cup outside'], ['Merge result', 'On']]] },
+    { t: 'Look at the cope', d: 'Up To Surface shapes the tube end to fit the cup. Make sure the two tubes do not cut into each other. If they do, use a bigger cup or spread the points.', img: 'img/aa3.webp' },
+    { t: 'Inserts', d: 'Slide an insert into each tube. Mate it Concentric, with its shoulder against the tube end. Its outside face is now 30 mm from the point, which leaves room for the rod end and jam nut.', img: 'img/aa4.webp' } ] },
+  { model: 'aarm', fallback: 'img/aa4.webp', say: 'Drag the bar to add one set of parts at a time.' },
+  { h: 'Make a good arm' },
+  { list: ['Point both tubes at the center of the joint. If they miss it, the load bends the tubes.', 'Put the pushrod mount as close to the outboard joint as you can, for the same reason.', 'Keep rod ends in push and pull. They are weak in bending.', 'Move the wheel through its full travel and steering in the assembly, and check that nothing touches.', 'Give the shop cut lengths and notch angles. A drawing at 1:1 can be wrapped around the tube as a template.'] },
+  { tip: 'Weldments also works here: draw the lines, add a custom tube profile, and trim the ends to the cup. It gives you a cut list for free.' },
+ ], quiz: [
+  { q: 'Which end condition copes the tube to the cup?', o: ['Blind', 'Through All', 'Mid Plane', 'Up To Surface'], a: 3, w: 'The tube stops exactly on the cup’s curved face.' },
+  { q: 'Where should the two tube centerlines meet?', o: ['At the edge of the cup', 'At the center of the outboard joint', 'Halfway along the arm', 'Behind the wheel'], a: 1, w: 'Then the tubes are only pushed and pulled, not bent.' } ] },
+
+aarmjig: { title: 'Make the A-arm weld jig', blurb: 'Hold three points in the right place while you weld.', blocks: [
+  { p: 'The arm only works if its three joints end up where the skeleton says. So the jig holds the two inserts and the cup, and the tubes just fit in between. If you have not made a jig from an assembly yet, do <a href="#lesson-asmjig">the rocker project</a> first.' },
+  { fig: 'img/wj5.webp', alt: 'A-arm sitting in its weld jig on two blocks and a post', cap: 'Two blocks hold the inserts and a post holds the cup.' },
+  { h: 'Build it off the arm' },
+  { steps: [
+    { t: 'Plane under the arm', d: 'New jig assembly, arm inserted first. Add a plane 40 mm below the arm plane. This is the bottom of the jig, and the height gives your torch room.', img: 'img/wj1.webp', panel: ['Plane1', [['First Reference', 'Lower arm plane'], ['Offset distance', '40.00 mm'], ['Flip offset', 'On']]] },
+    { t: 'Base plate', d: 'New Part on that plane, 12 mm thick. Dimension its edges from the suspension points.', img: 'img/wj2.webp' },
+    { t: 'Inboard blocks', d: 'Sketch a rectangle for each insert. Make one side Collinear with the insert’s end face, so the block is square to the tube. Then cut a hole Concentric with the insert. A bolt pulls the insert against the block.', img: 'img/wj3.webp', panel: ['Boss-Extrude2 ->', [['Direction 1', 'Offset From Surface'], ['Face', 'Lower arm plane'], ['Offset', '15.00 mm']]] },
+    { t: 'Check the contact', d: 'The flat end of the insert touches the flat face of the block. That sets the distance to the joint, and the bolt sets the direction.', img: 'img/wj6.webp' },
+    { t: 'Outboard post', d: 'Extrude a Ø40 circle Up To Surface to the bottom of the cup. Add a Ø22 spigot that fits inside the cup’s lip. Tap the top for a clamp bolt, then add holes to bolt the jig to a table.', img: 'img/wj4.webp' } ] },
+  { model: 'armjigasm', fallback: 'img/wj5.webp', say: 'Drag the bar to build the jig. The arm drops in last.' },
+  { h: 'Details that matter in the shop' },
+  { list: ['Make the spigot about 0.05 to 0.1 mm smaller than the cup, so a hot arm still lifts off.', 'Use an old bolt in the insert while you weld, to protect the thread.', 'Keep the bolt loose until all the tubes are in. Then tighten and tack.', 'Weld left, right, left, right. Leave the arm bolted down until it cools.', 'Left and right arms are often the same part flipped over. If yours are not, mark the jig.'] },
+  { h: 'One jig for more than one arm' },
+  { p: 'Upper and lower arms are often close in size. Put a second set of block holes in the same base, and use a configuration for each arm. Suppress the blocks you are not using.' },
+  { avoid: 'Do not locate the arm from the tubes. They are cut by hand and vary in length. Only the joints have to be right.' },
+ ], quiz: [
+  { q: 'What does the A-arm jig hold?', o: ['The middle of each tube', 'The welds', 'The two inserts and the cup', 'The rod ends only'], a: 2, w: 'Those set the three joint centers. The tubes fit in between.' },
+  { q: 'Why make the block’s face Collinear with the insert’s end face?', o: ['So the insert sits flat at the right distance from the point', 'To save material', 'So the tube can slide', 'To hide the weld'], a: 0, w: 'It also turns the block with the tube when the suspension points move.' } ] },
+
+loads: { title: 'Size the tubes and bolts', blurb: 'A quick strength check before you cut metal.', blocks: [
+  { p: 'Simple math catches most bad ideas before you need Simulation. First find the force in each tube, then check three things: does it yield, does it buckle, and does the bolt shear?' },
+  { h: 'Force in each tube' },
+  { fig: 'draw/loads.svg', alt: 'Force F along the arm puts 0.58 F in each tube. Force F across the arm puts 1.01 F in each tube, one pushed and one pulled', cap: 'Forces for the practice arm, 320 wide and 280 long, seen from above. Orange is the load at the wheel end and blue is the tubes.' },
+  { p: 'Each tube is √(160² + 280²) = 322 mm from joint to joint. Along the arm, each tube carries F x 322 / (2 x 280). Across it, each carries F x 322 / (2 x 160). A wider arm handles braking better.' },
+  { h: 'Tube and bolt calculator' },
+  { p: 'Enter the force in one tube. It assumes the tube is pinned at both ends, straight, and only pushed or pulled.' },
+  { tube: 1 },
+  { p: 'The starting strength of 305 MPa and stiffness of 200 GPa are the values that FSAE’s structural rules have used for plain steel. Those rules drop to 180 MPa next to a weld. 4130 can be stronger, but only use a higher number if you can show it for your material after welding.' },
+  { h: 'Then check the real shape' },
+  { list: ['Use Simulation for tabs, uprights and rockers, where the load bends the part.', 'Hold the part at its joints and load it at its joints. Fixing a whole face makes it look too stiff.', 'Compare one simple case with your hand calculation first.', 'Check the bearing and rod end ratings too. They are often the weakest part.'] },
+  { avoid: 'Bumps, potholes and curbs can load a tube far more than steady cornering. Get your load cases from your team and agree on the safety factor together.' },
+ ], quiz: [
+  { q: 'A long thin tube is pushed from both ends. What usually limits it?', o: ['Rust', 'Buckling', 'Bolt shear', 'Its color'], a: 1, w: 'It bows sideways long before the steel is crushed.' },
+  { q: 'What happens to a bolt’s shear strength when you go from single to double shear?', o: ['It halves', 'It stays the same', 'It doubles', 'It goes up ten times'], a: 2, w: 'The load is shared by two cuts instead of one.' } ] },
 };
 
 window.SHORTCUTS = [
@@ -634,4 +770,5 @@ window.GLOSSARY = [
   ['K-factor', 'Where the neutral line sits in bent sheet, as a fraction of thickness.'], ['Mate', 'A rule that positions one part against another.'], ['Origin', 'The fixed zero point of the file.'],
   ['PropertyManager', 'The panel on the left that shows a command’s options.'], ['Relation', 'A geometric rule in a sketch, such as Tangent.'], ['Rollback bar', 'The line in the tree you drag to go back in history.'],
   ['Seed', 'The original feature that a pattern copies.'], ['Suppress', 'Turn a feature or part off without deleting it.'], ['Toolbox', 'The library of standard bolts, nuts, bearings and gears.'], ['Von Mises stress', 'One number that combines all stresses, compared with yield strength.'],
+  ['A-arm', 'A triangular suspension link with two inboard joints and one outboard joint.'], ['Cope', 'A curved cut on the end of a tube or tab so it fits against a round tube.'], ['Double shear', 'A bolt held on both sides of the joint, so it would have to be cut in two places.'], ['Rocker', 'A pivoting plate that turns pushrod motion into shock motion. Also called a bell crank.'], ['Skeleton', 'A part with only points, lines and planes that other parts are built on.'], ['Suspension point', 'The center of a suspension joint. Also called a hardpoint.'], ['Upright', 'The part that holds the wheel bearing and joins the A-arms.'],
 ];

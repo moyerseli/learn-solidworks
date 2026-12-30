@@ -1,5 +1,5 @@
 # Weight Test: exact volumes for many dimension changes of every practice part
-from parts import *; import jigs, json
+from parts import *; import jigs, fsae, json
 f=lambda s:s
 V={ # id: (builder, [(kwargs, text)...])
 'plate':(p_plate,[(dict(sw=w),f'Slot width {w} mm') for w in(14,17,23,26,30)]+[(dict(t=t),f'Plate thickness {t} mm') for t in(8,10,15,18)]),
@@ -19,14 +19,23 @@ V={ # id: (builder, [(kwargs, text)...])
 'cover':(jigs.cover,[(dict(OD=o),f'Flange (and cover) outside diameter Ø{o}') for o in(150,160,170)]+[(dict(bore=b),f'Flange bore Ø{b}, so the spigot follows') for b in(30,62)]),
 'jigbase':(jigs.jbase,[(dict(L=l),f'Workpiece {l} mm long, its holes still 90 mm apart') for l in(130,140,150,160)]),
 'jigplate':(jigs.jplate,[(dict(L=l),f'Workpiece {l} mm long, its holes still 90 mm apart') for l in(130,140,150,160)]),
-'weldjig':(jigs.wfix,[(dict(gap=g),f'Gap between tabs {g} mm') for g in(8,10,20,24)])}
+'weldjig':(jigs.wfix,[(dict(gap=g),f'Gap between tabs {g} mm') for g in(8,10,20,24)]),
+'tab':(fsae.tab,[(dict(d=d),f'Hole {d} mm from the tube center') for d in(30,40,50,55)]),
+'insert':(fsae.insert,[(dict(L=l),f'Spigot {l} mm long') for l in(12,15,22,30)]),
+'cup':(fsae.cup,[(dict(od=o),f'Outside diameter Ø{o}') for o in(34,38,42)]),
+'rocker':(fsae.rocker,[(dict(L=l),f'Long arm {l} mm from the pivot, on both plates') for l in(65,75,80,90,100)]),
+'rockerjig':(fsae.rockerjig,[(dict(L=l),f'Rocker’s long arm {l} mm, plate still ends 25 mm past that hole') for l in(65,75,80,90,100)]),
+'arm':(fsae.arm,[(dict(oy=o),f'Outboard point {o} mm out from the inboard points') for o in(240,255,265,295,305)]),
+'armjig':(fsae.armjig,[(dict(h=h),f'Arm plane {h} mm above the plate bottom') for h in(55,65,70,80)]),
+'rotor':(fsae.rotor,[(dict(n=n),f'{n} holes in each vent row, outer row still turned half a step') for n in(12,16,20,30)]),
+'upright':(fsae.upright,[(dict(bore=b),f'Bearing bore Ø{b}') for b in(58,65,70,72)])}
 out={}; n=0
 for k,(b,L) in V.items():
-    base=vol(b()[-1]); rows=[]
+    base=vol(b()[-1]); n0=len(b()[-1].solids().vals()); rows=[]
     for kw,t in L:
         s=b(**kw)[-1]; v=vol(s); d=abs(v/base-1); ns=len(s.solids().vals())
         vv,tt=sh(s).tessellate(.004,.03); vv=np.array([p.toTuple() for p in vv]); tt=np.array(tt); mv=abs(np.einsum('ij,ij->i',vv[tt[:,0]],np.cross(vv[tt[:,1]],vv[tt[:,2]])).sum()/6)
-        flag='' if d>.011 and ns==1 and abs(mv/v-1)<4e-4 else '  <-- drop'
+        flag='' if d>.011 and ns==n0 and abs(mv/v-1)<4e-4 else '  <-- drop'
         if flag: print(k,t,f'{100*d:.2f}% solids {ns} mesh {100*(mv/v-1):.3f}%',flag)
         else: rows.append([t,round(v,2)]); n+=1
     out[k]=dict(v0=round(base,2),c=rows)
