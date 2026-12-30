@@ -18,7 +18,7 @@ Site: https://moyerseli.github.io/learn-solidworks/
 
 There is no build step. To run it locally, use `python3 -m http.server` in this folder and open http://localhost:8000.
 
-Progress is saved in your browser, so it does not carry over between devices.
+Progress and the pictures you add under "My work" are saved in your browser, so they do not carry over between devices and are never uploaded to this repository.
 
 ## Regenerating the parts
 

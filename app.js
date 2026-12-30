@@ -173,6 +173,60 @@ addEventListener('keydown', e => {
   e.preventDefault(); Q.tryIt(s);
 });
 
+/* ---------- My work: pictures you save with a problem ----------
+   In Claude they are uploaded and listed in the viewer's private records. Anywhere else they stay in this browser (IndexedDB). */
+const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+const cloudPics = (async () => {
+  if (!window.claude || !claude.use) return null;
+  const [db, user, assets] = await within(Promise.all([claude.use('db'), claude.use('user'), claude.use('assets')]), 10000) || [];
+  if (!db || !user || !assets) return null; const id = await within(user.id(), 5000); return id ? { col: db.collection(`data/users/${id}/lists/photos`), assets } : null;
+})().catch(() => null);
+let idb = null;
+const store = () => idb = idb || new Promise((ok, no) => { const r = indexedDB.open('lsw-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('pics', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => { idb = null; no(r.error); }; });
+const idbDo = async (mode, f) => { const d = await store(); return new Promise((ok, no) => { const t = d.transaction('pics', mode), q = f(t.objectStore('pics')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error || q.error); }); };
+const urls = new Map();
+async function listPics(part) {
+  const out = []; let bad = false;
+  try { for (const r of await idbDo('readonly', s => s.getAll())) { if (!urls.has(r.id)) urls.set(r.id, URL.createObjectURL(r.blob)); out.push({ id: r.id, p: r.p, t: r.t, url: urls.get(r.id) }); } } catch (e) { bad = !(await cloudPics); }
+  const c = await cloudPics; if (c) { try { for (const d of (await c.col.get()).docs) { const v = d.data(); if (/^[\w-]+$/.test(v.a)) out.push({ id: d.id, p: v.p, t: +v.t || 0, a: v.a, url: '/_blob/' + v.a }); } } catch (e) { bad = true; } }
+  const r = out.filter(x => partById[x.p] && (!part || x.p === part)).sort((a, b) => b.t - a.t); r.bad = bad; return r;
+}
+async function shrink(file) {
+  const im = new Image(), u = URL.createObjectURL(file);
+  try { im.src = u; await im.decode(); const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); const b = await new Promise(r => c.toBlob(r, 'image/webp', .9)); if (!b) throw 0; return b; } finally { URL.revokeObjectURL(u); }
+}
+async function addPic(part, file) {
+  const blob = await shrink(file), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), c = await cloudPics, t = Date.now();
+  if (c) { const a = await c.assets.upload(blob); try { await c.col.doc(id).set({ p: part, a: a.id, t }); } catch (e) { c.assets.delete(a.id).catch(() => {}); throw e; } }
+  else { await idbDo('readwrite', s => s.put({ id, p: part, t, blob })); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+}
+async function dropPic(x) {
+  if (x.a) { const c = await cloudPics; await c.col.doc(x.id).delete(); await c.assets.delete(x.a).catch(() => {}); }
+  else { await idbDo('readwrite', s => s.delete(x.id)); URL.revokeObjectURL(x.url); urls.delete(x.id); }
+}
+const when = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const picCard = (x, i, named) => `<figure class="pc"><button class="zoom" aria-label="Enlarge your picture"><img src="${x.url}" alt="Your ${partById[x.p].title}, ${when(x.t)}" loading="lazy"></button><figcaption>${named ? `<a href="#part-${x.p}">${partById[x.p].title}</a><br>` : ''}${when(x.t)} <button class="lk" data-rm="${i}">Remove</button></figcaption></figure>`;
+function wirePics(box, get, redraw) {
+  box.onclick = async e => { const b = e.target.closest('[data-rm]'); if (!b) return; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Click again to remove'; setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = 'Remove'; } }, 4000); return; } b.disabled = true; try { await dropPic(get()[+b.dataset.rm]); } catch (x) { b.textContent = 'Could not remove. Try again'; b.disabled = false; return; } redraw(); };
+}
+const workBox = () => `<section id="wk" class="wk"><h2>My work</h2><div class="dz" id="dz"><label class="btn" for="pf">Add a picture</label><input type="file" id="pf" class="vh" accept="image/*" multiple><p class="mut">Or paste a screenshot with Ctrl + V, or drag one here.</p></div><p class="fb2" role="status" id="pm"></p><div class="pcs" id="pcs"></div><p class="mut" id="pn" style="font-size:14.5px;margin-top:12px"></p></section>`;
+let takePics = null;
+function wireWork(part) {
+  const box = $('#pcs'), msg = $('#pm'), dz = $('#dz'), here = () => box.isConnected; let list = [], busy = false;
+  const say = (ok, m) => { if (!here()) return; msg.className = 'fb2 ' + (ok ? 'y' : 'n'); msg.textContent = m; };
+  const show = async () => { const l = await listPics(part); if (!here()) return; list = l; box.innerHTML = l.map((x, i) => picCard(x, i)).join(''); if (l.bad) say(0, 'Some pictures could not be loaded. Reload the page to try again.'); };
+  cloudPics.then(c => { if (here()) $('#pn').textContent = c ? 'Pictures are saved with your copy of this page.' : 'Pictures are saved in this browser only. Clearing its site data deletes them, so keep your SolidWorks files too.'; });
+  takePics = async files => {
+    const f = [...files].filter(x => x.type.startsWith('image/') || !x.type); if (!f.length) return say(0, 'That is not a picture. Use a PNG or JPG.'); if (busy) return say(0, 'Still saving the last one. Try again in a moment.'); busy = true; let n = 0, why = '';
+    for (const x of f) { say(1, `Saving picture ${n + 1} of ${f.length}.`); try { await addPic(part, x); n++; } catch (e) { why = e && /quota/i.test(e.name + e.message) ? 'There is no storage space left. Remove an older picture first.' : e && e.name === 'EncodingError' ? 'That file could not be opened. Use a PNG or JPG.' : 'The picture was not saved. Try again.'; } }
+    busy = false; say(!why, why || (n === 1 ? 'Picture saved.' : `${n} pictures saved.`)); show();
+  };
+  $('#pf').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) takePics(f); };
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('on'); }; dz.ondragleave = () => dz.classList.remove('on'); dz.ondrop = e => { e.preventDefault(); dz.classList.remove('on'); takePics(e.dataTransfer.files); };
+  wirePics(box, () => list, show); show();
+}
+addEventListener('paste', e => { if (!$('#wk') || !takePics) return; const f = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); $('#wk').scrollIntoView({ block: 'center' }); takePics(f); } });
+
 /* ---------- pages ---------- */
 function home() {
   const next = order.find(i => !S.l[i]) || order[0], fresh = !Object.keys(S.l).length;
@@ -211,7 +265,8 @@ function lesson(id) {
   };
 }
 function practice() {
-  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Practice</h1><p style="margin:16px 0 22px;font-size:18px">Model the part from its drawing, set the material, and enter its weight from Evaluate, Mass Properties. A part only counts as solved when the weight is right. All dimensions are in millimeters.</p><div class="row"><button class="pri" id="rnd">Pick one I have not solved</button><a class="btn" href="#weight">Take the Weight Test</a><a class="btn" href="#drills">Drills: GD&T and shortcuts</a></div></div></div><div class="band"><div class="in">${[1, 2, 3, 4, 5].map(n => `<div class="track"><h3>${levels[n]}</h3><div class="cards">${P.filter(p => p.level === n).map(partCard).join('')}</div></div>`).join('')}</div></div>`;
+  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Practice</h1><p style="margin:16px 0 22px;font-size:18px">Model the part from its drawing, set the material, and enter its weight from Evaluate, Mass Properties. A part only counts as solved when the weight is right. All dimensions are in millimeters.</p><div class="row"><button class="pri" id="rnd">Pick one I have not solved</button><a class="btn" href="#weight">Take the Weight Test</a><a class="btn" href="#drills">Drills: GD&T and shortcuts</a></div></div></div><div class="band"><div class="in">${[1, 2, 3, 4, 5].map(n => `<div class="track"><h3>${levels[n]}</h3><div class="cards">${P.filter(p => p.level === n).map(partCard).join('')}</div></div>`).join('')}<div id="mw"></div></div></div>`;
+  const mw = $('#mw'), all = async () => { const l = await listPics(); if (!mw.isConnected) return; mw.innerHTML = l.length ? `<div class="track"><h3>My work</h3><div class="pcs">${l.map((x, i) => picCard(x, i, 1)).join('')}</div></div>` : ''; wirePics(mw, () => l, all); }; all();
   $('#rnd').onclick = () => { const left = P.filter(p => !solved(p)), a = left.length ? left : P; location.hash = 'part-' + a[Math.floor(Math.random() * a.length)].id; };
 }
 const DENS = [['AISI 1020', 7900], ['1060 or 6061 Alloy', 2700], ['Plain Carbon Steel', 7800], ['ABS', 1020], ['AISI 304', 8000], ['no material (1000 kg/m³)', 1000]];
@@ -241,9 +296,11 @@ function part(id) {
   <form id="fb"><h3>${same ? 'Now change it' : 'Second question'}</h3><p style="margin:6px 0 12px">${p.vary}</p><label for="ib">${p.askb || 'New ' + ask(p).toLowerCase()}</label><div class="in2"><input id="ib" inputmode="decimal" autocomplete="off"><span>${p.unitb || p.unit}</span><button>Check</button></div><p class="fb2" role="status" id="rb2"></p></form>
   <div class="tm"><b id="tv">0:00</b><button id="ts">Start timer</button><span class="mut" id="tb"></span></div></div>
   <p class="mut" style="margin-top:14px;font-size:14.5px">Answers within ${p.tol || .5}% count as correct.</p></div></div>
+  ${workBox()}
   <h2 style="margin:44px 0 8px">Worked steps</h2><p class="mut">Try it alone first. Then open one step at a time.</p><div id="ws" style="margin-top:12px"></div><button id="ms">Show the first step</button>
   <div class="nav">${i ? `<a class="btn" href="#part-${P[i - 1].id}">Back: ${P[i - 1].title}</a>` : '<span></span>'}${P[i + 1] ? `<a class="btn pri" href="#part-${P[i + 1].id}">Next: ${P[i + 1].title}</a>` : '<a class="btn" href="#practice">All problems</a>'}</div></div></div>`;
   if (p.mesh) viewer($('#pv'), p.id, `img/p_${p.id}.webp`);
+  wireWork(id);
   $('#ia').value = dr.a || ''; $('#ib').value = dr.b || '';
   for (const k of ['a', 'b']) {
     const inp = $('#i' + k), out = $(k === 'a' ? '#ra' : '#rb2');
@@ -286,7 +343,8 @@ function weight() {
   <div><div class="ans"><h3>Build it as drawn, except</h3><ul class="chg"><li>${V[r.id].c[r.c][0]}</li><li>Material ${mat}, ${rho.toLocaleString('en-US')} kg/m³</li></ul>
   <form id="fw"><label for="iw">Weight</label><div class="in2"><input id="iw" inputmode="decimal" autocomplete="off"><select id="uw" aria-label="Unit">${Object.keys(UN).map(u => `<option${u === r.u ? ' selected' : ''}>${u}</option>`).join('')}</select><button class="pri" id="cw">Check weight</button></div><p class="fb2" role="status" id="rw"></p></form>
   <div id="nw"></div></div><p class="mut" style="margin-top:14px;font-size:14.5px">In SolidWorks: Evaluate, Mass Properties, Mass. Answers within 0.5% count. If your library lists a different density, use the one shown here.</p>
-  <dl class="sp" style="margin-top:20px"><dt>Correct weights</dt><dd id="wn"></dd><dt>Right on the first try, in a row</dt><dd id="ws2"></dd><dt>Best run</dt><dd id="wb"></dd></dl></div></div></div></div>`;
+  <dl class="sp" style="margin-top:20px"><dt>Correct weights</dt><dd id="wn"></dd><dt>Right on the first try, in a row</dt><dd id="ws2"></dd><dt>Best run</dt><dd id="wb"></dd></dl></div></div>${workBox()}</div></div>`;
+  wireWork(r.id);
   const inp = $('#iw'), out = $('#rw'), next = $('#nw');
   const stats = () => { $('#wn').textContent = w.n; $('#ws2').textContent = w.s; $('#wb').textContent = w.b; };
   const foot = () => { next.innerHTML = r.ok ? '<button class="pri" id="go">Next part</button>' : `<p class="mut" style="font-size:15px">${r.n >= 3 ? `Stuck? <a href="#part-${r.id}">See the worked steps</a> for this part as drawn. ` : ''}<button class="lk" id="sk">Skip this part</button> (no credit)</p>`; };
@@ -311,7 +369,7 @@ function reference() {
   <h2 style="margin:52px 0 6px">GD&T symbols</h2><p class="mut" style="margin-bottom:16px">Pictures and details are in <a href="#lesson-gdt">the GD&T lesson</a>.</p><div class="symg">${GD.map(g => `<section><h3>${g.g}</h3>${[...new Map(g.rows.map(r => [r.sym, r])).values()].map(r => `<div>${ic(r.sym)} ${r.n}${r.old ? ' <span class="mut">(removed 2018)</span>' : ''}</div>`).join('')}</section>`).join('')}</div>
   <h2 style="margin:52px 0 6px">Team shortcuts (optional)</h2><p class="mut" style="margin-bottom:16px">A custom set, not the defaults above. <a href="#lesson-setup">How to load it</a>.</p>${keys()}
   <h2 style="margin:52px 0 12px">Terms</h2><label for="gs" class="mut">Find a term</label><div class="in2"><input id="gs" type="search" style="width:min(100%,320px)"></div><dl class="sp" id="gl" style="margin-top:18px"></dl>
-  <div style="margin-top:52px"><h2 style="font-size:22px;margin-bottom:12px">Your progress</h2><p id="rp"></p><p style="margin-top:12px"><button id="rs">Reset progress</button></p></div></div></div>`;
+  <div style="margin-top:52px"><h2 style="font-size:22px;margin-bottom:12px">Your progress</h2><p id="rp"></p><p style="margin-top:12px"><button id="rs">Reset progress</button></p><p class="mut" style="margin-top:10px;font-size:15px">Resetting keeps your saved pictures.</p></div></div></div>`;
   const gl = () => { const q = $('#gs').value.toLowerCase(), r = GLOSSARY.filter(g => (g[0] + g[1]).toLowerCase().includes(q)); $('#gl').innerHTML = r.length ? r.map(g => `<dt style="color:var(--ink);font-weight:500">${g[0]}</dt><dd style="font-weight:400">${g[1]}</dd>`).join('') : '<dt>No match</dt>'; }; $('#gs').oninput = gl; gl();
   $('#rp').textContent = $('#prog').textContent + '.';
   let arm = 0; $('#rs').onclick = () => { if (!arm) { arm = 1; $('#rs').textContent = 'Click again to erase everything'; return; } S = { l: {}, p: {}, d: {} }; save(); reference(); };
