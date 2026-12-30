@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Learn SolidWorks</title>
+<meta name="claude:search" content="An illustrated SolidWorks course with practice parts. Read 28 short lessons with step pictures and quizzes, then model 26 problems, jigs included, from dimensioned drawings. A Weight Test changes a dimension and material each round and moves on only when the weight is right. Aluminum gray, black and orange, with rotatable 3D parts and a rollback slider. Also a CAD tutorial, CSWA exam prep and modeling trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111214'/%3E%3Cpath d='M16 5l10 5.5v11L16 27 6 21.5v-11z' fill='%23ff4f00'/%3E%3Cpath d='M6 10.500l10 5.500 10-5.500M16 16v11' stroke='%23111214' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141517);--alu:light-dark(#e9eaec,#1e2023);--ink:light-dark(#111214,#eceef0);--mut:light-dark(#575c63,#a4a9b0);--line:light-dark(#cfd2d6,#363a3f);--or:#ff4f00;--ort:light-dark(#b83800,#ff8a55);--ok:light-dark(#1c6e2c,#7fd48f);--dk:light-dark(#111214,#0b0c0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.02em}h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.01em}h3{font-size:18px;line-height:1.3}
+p{margin:0;max-width:68ch}a{color:inherit}img{max-width:100%;display:block}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}.mut{color:var(--mut)}
+button,.btn{font-family:inherit;font-size:16px;font-weight:500;line-height:1.2;min-height:44px;padding:10px 18px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.pri{background:var(--or);border-color:var(--or);color:#111214}
+button:hover,.btn:hover{background:var(--ink);color:var(--bg)}.pri:hover{background:#111214;color:#fff;border-color:#111214}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+kbd,code{font:500 .9em/1 ui-monospace,Menlo,monospace;background:var(--alu);border-radius:4px;padding:2px 6px;overflow-wrap:anywhere}
+.shot{background:linear-gradient(#f9fafb,#dbdfe3);border-radius:8px;width:100%;height:auto}.paper{background:#fff;border-radius:8px;width:100%;height:auto;border:1px solid var(--line)}
+:root[data-theme=dark] :is(.shot,.paper,.view){filter:brightness(.88)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.shot,.paper,.view){filter:brightness(.88)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:5;background:var(--dk);color:#fff}
+header .in{display:flex;align-items:center;gap:clamp(10px,2.5vw,28px);padding:0 max(5vw,16px);max-width:none;height:58px}
+header a{color:#fff;text-decoration:none;padding:10px 0;font-weight:500;white-space:nowrap}header a[aria-current]{box-shadow:inset 0 -3px var(--or)}
+header .logo{margin-right:auto;font-size:17px}#prog{font-size:14px;color:#c6cacf;white-space:nowrap}
+@media(max-width:920px){#prog{display:none}header a{font-size:15px}}@media(max-width:560px){header .logo{display:none}header .in{justify-content:space-between}}
+</style></head><body>
+<header><nav class="in" aria-label="Main"><a class="logo" href="#home"><span>Learn </span>SolidWorks</a><a href="#lessons" data-n="lessons">Lessons</a><a href="#practice" data-n="practice">Practice</a><a href="#weight" data-n="weight">Weight Test</a><a href="#reference" data-n="reference">Reference</a><span id="prog"></span></nav></header>
+<style>
+.hero{background:var(--alu);padding-bottom:0}.hero .top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:center}
+.hero p{margin:18px 0 24px;font-size:18px}.row{display:flex;flex-wrap:wrap;gap:10px}
+.view{position:relative;border-radius:8px;background:linear-gradient(#f9fafb,#d6dade);overflow:hidden;aspect-ratio:16/10}.view canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.view canvas:active{cursor:grabbing}
+.view .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vb{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}.vb button{min-height:36px;padding:6px 10px;font-size:14px;background:#fffc;border-color:#9aa0a7;color:#111214}.vb button:hover{background:#111214;color:#fff}
+.vt{position:absolute;right:10px;top:10px;font-size:13px;color:#3d4248}
+.scale{margin-top:26px;padding:16px 0 26px;border-top:2px solid var(--ink)}
+:is(.scale,.model) .ro{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:10px}:is(.scale,.model) .ro b{font-size:clamp(20px,2.4vw,28px);font-weight:500}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:22px;background:repeating-linear-gradient(90deg,var(--mut) 0 1px,transparent 1px calc((100% - 1px)/48)) bottom/100% 10px no-repeat,linear-gradient(var(--ink),var(--ink)) bottom/100% 2px no-repeat}
+input[type=range]::-moz-range-track{height:22px;background:linear-gradient(var(--ink),var(--ink)) bottom/100% 2px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:34px;margin-top:-10px;background:var(--or);border:0;border-radius:3px}input[type=range]::-moz-range-thumb{width:14px;height:34px;background:var(--or);border:0;border-radius:3px}
+.tk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.tk span{flex:0 1 auto}
+@media(max-width:860px){.hero .top{grid-template-columns:minmax(0,1fr)}.tk{display:none}}
+</style>
+<main id="app"><div class="band hero"><div class="in"><h1>Learn SolidWorks by building parts</h1><p class="mut">Loading lessons.</p></div></div></main>
+<style>
+.track{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px clamp(16px,3vw,40px);padding:28px 0;border-top:1px solid var(--line)}.track>h3{font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:24px 20px}
+.card{text-decoration:none;display:block}.card img{aspect-ratio:22/15;object-fit:contain;margin-bottom:10px}.card:hover h3{color:var(--ort)}.card p{font-size:14.5px;color:var(--mut)}.card .st{font-size:14px;color:var(--ok);font-weight:500}
+.dark{background:var(--dk);color:#fff}.dark .mut,.dark .card p{color:#b9bec4}.dark .card:hover h3{color:#ff8a55}.dark .card .st{color:#7fd48f}.dark .btn{border-color:#fff;color:#fff}.dark .pri{border-color:var(--or);color:#111214}.dark .btn:hover{background:#fff;color:#111214}
+@media(max-width:760px){.track{grid-template-columns:minmax(0,1fr)}}
+.les{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.side{position:sticky;top:78px;max-height:calc(100vh - 90px);overflow:auto;font-size:15px}.side h3{font-size:13px;color:var(--mut);margin:16px 0 4px}.side a{display:block;padding:5px 10px;text-decoration:none;border-radius:4px}.side a:hover{background:var(--alu)}.side a[aria-current]{background:var(--ink);color:var(--bg)}.side .ok::after{content:" ✓";color:var(--ok)}.side a[aria-current].ok::after{color:inherit}
+.mside{display:none}
+@media(max-width:980px){.les{grid-template-columns:minmax(0,1fr)}.les>.side{display:none}.mside{display:block;margin-bottom:20px}.mside .side{position:static;max-height:none}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}}
+.body{max-width:860px}.body>*{margin-top:18px}.body>h1{margin:0}.body>h2{margin-top:44px}.lead{font-size:19px;color:var(--mut)}
+figure{margin:0}figcaption{font-size:14.5px;color:var(--mut);margin-top:8px}
+.step{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 24px;padding:20px 0;border-top:1px solid var(--line)}.step.tx{grid-template-columns:minmax(0,1fr)}.step .n{color:var(--ort);font-weight:600}.step p{margin-top:6px}
+.body,#ws{container-type:inline-size}@container(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}.step img{max-width:620px}}
+.zoom{cursor:zoom-in;padding:0;border:0;background:none!important;display:block;width:100%;border-radius:8px;min-height:0}dialog{border:0;padding:0;width:min(98vw,1500px);max-height:96vh;overflow:auto;border-radius:8px;background:#fff}dialog::backdrop{background:#000b}dialog img{width:100%;min-width:1000px;max-width:none}dialog button{position:sticky;top:8px;left:8px;margin:8px;background:#111214;color:#fff;z-index:1}
+.pm{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:14px;max-width:360px;overflow:hidden}.pm b{display:flex;justify-content:space-between;gap:8px;font-weight:500;background:var(--alu);padding:7px 10px}.pm i{font-style:normal;white-space:nowrap}.pm dl{margin:0;padding:8px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}.pm dt{color:var(--mut)}.pm dd{margin:0;text-align:right}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:22px 18px}.g p{font-size:15px;color:var(--mut)}.g h3{margin-top:8px}
+.tip,.avoid{padding:16px 18px;border-radius:8px;background:var(--alu)}.avoid{background:light-dark(#ffe6da,#3a1f13)}.tip p,.avoid p{max-width:none}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th{text-align:left;font-weight:500;color:var(--mut);border-bottom:2px solid var(--ink)}td,th{padding:9px 14px 9px 0;vertical-align:top}td{border-bottom:1px solid var(--line)}
+ul{margin:0;padding-left:20px;max-width:70ch}li{margin:7px 0}
+.wide{min-width:720px}
+.q{padding:18px 0;border-top:1px solid var(--line)}.q .o{display:grid;gap:8px;margin-top:12px}.q button{justify-content:flex-start;text-align:left;border-color:var(--line);width:100%}.q button:disabled{cursor:default;color:var(--ink);background:none}.q .good{border:2px solid var(--ok)!important;font-weight:600}.q .bad{text-decoration:line-through;color:var(--mut)!important}.q .w{margin-top:12px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:40px}
+.part{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(20px,3vw,44px);align-items:start}@media(max-width:900px){.part{grid-template-columns:minmax(0,1fr)}}
+.ans{background:var(--alu);border-radius:8px;padding:20px}.ans form{margin-top:16px}.ans label{display:block;font-weight:500;margin-bottom:6px}.in2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.in2 input{font-family:inherit;font-size:18px;font-weight:500;width:130px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}
+.in2 select{font-family:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}.in2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.55;cursor:default}#nw{margin-top:12px}.chg{margin:8px 0 0;font-size:18px;font-weight:500;line-height:1.4}.lk{border:0;padding:0;min-height:0;text-decoration:underline;font-size:inherit;color:inherit}.lk:hover{background:none;color:var(--ort)}
+.fb2{margin-top:10px;min-height:1.5em}.fb2.y{color:var(--ok);font-weight:500}.fb2.n{color:var(--ort)}
+.tm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.tm b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;min-width:4.2ch}
+dl.sp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}dl.sp dt{color:var(--mut)}dl.sp dd{margin:0;font-weight:500}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 48px}footer{background:var(--dk);color:#b9bec4;font-size:14px}footer p{max-width:90ch}
+</style>
+<footer class="band"><div class="in"><p>Independent study material, not affiliated with Dassault Systèmes. SOLIDWORKS is their trademark. Pictures are drawn from CAD models made for this course and are not screenshots, so icons and menus may look slightly different in your version.</p></div></footer>
+<dialog id="zm" aria-label="Enlarged drawing"><button id="zc">Close</button><img alt=""></dialog>
+<script src="lessons.js"></script><script src="problems.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="variants.js"></script>
+<script src="app.js"></script>
+</body></html>
