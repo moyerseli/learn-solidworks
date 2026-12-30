@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Learn SolidWorks</title>
-<meta name="claude:search" content="An illustrated SolidWorks course with practice parts. Read 28 short lessons with step pictures and quizzes, then model 26 problems, jigs included, from dimensioned drawings. A Weight Test changes a dimension and material each round and moves on only when the weight is right. Aluminum gray, black and orange, with rotatable 3D parts and a rollback slider. Also a CAD tutorial, CSWA exam prep and modeling trainer.">
+<meta name="claude:search" content="An illustrated SolidWorks course with practice parts. Read 32 short lessons with step pictures and quizzes, then model 26 problems, jigs included, from dimensioned drawings. A Weight Test changes a dimension and material each round and moves on only when the weight is right. A GD&T symbol chart, bonus tolerance calculator and quick drills cover drawings. Aluminum gray, black and orange, with rotatable 3D parts and a rollback slider. Also a CAD tutorial, CSWA exam prep and modeling trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111214'/%3E%3Cpath d='M16 5l10 5.5v11L16 27 6 21.5v-11z' fill='%23ff4f00'/%3E%3Cpath d='M6 10.500l10 5.500 10-5.500M16 16v11' stroke='%23111214' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
@@ -28,9 +28,9 @@ header{position:sticky;top:0;z-index:5;background:var(--dk);color:#fff}
 header .in{display:flex;align-items:center;gap:clamp(10px,2.5vw,28px);padding:0 max(5vw,16px);max-width:none;height:58px}
 header a{color:#fff;text-decoration:none;padding:10px 0;font-weight:500;white-space:nowrap}header a[aria-current]{box-shadow:inset 0 -3px var(--or)}
 header .logo{margin-right:auto;font-size:17px}#prog{font-size:14px;color:#c6cacf;white-space:nowrap}
-@media(max-width:920px){#prog{display:none}header a{font-size:15px}}@media(max-width:560px){header .logo{display:none}header .in{justify-content:space-between}}
+@media(max-width:920px){#prog{display:none}header a{font-size:15px}}@media(max-width:560px){header .logo,header .wd{display:none}header .in{justify-content:space-between}}
 </style></head><body>
-<header><nav class="in" aria-label="Main"><a class="logo" href="#home"><span>Learn </span>SolidWorks</a><a href="#lessons" data-n="lessons">Lessons</a><a href="#practice" data-n="practice">Practice</a><a href="#weight" data-n="weight">Weight Test</a><a href="#reference" data-n="reference">Reference</a><span id="prog"></span></nav></header>
+<header><nav class="in" aria-label="Main"><a class="logo" href="#home"><span>Learn </span>SolidWorks</a><a href="#lessons" data-n="lessons">Lessons</a><a href="#practice" data-n="practice">Practice</a><a href="#weight" data-n="weight">Weight Test</a><a class="wd" href="#drills" data-n="drills">Drills</a><a href="#reference" data-n="reference">Reference</a><span id="prog"></span></nav></header>
 <style>
 .hero{background:var(--alu);padding-bottom:0}.hero .top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:center}
 .hero p{margin:18px 0 24px;font-size:18px}.row{display:flex;flex-wrap:wrap;gap:10px}
@@ -73,7 +73,13 @@ ul{margin:0;padding-left:20px;max-width:70ch}li{margin:7px 0}
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:40px}
 .part{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(20px,3vw,44px);align-items:start}@media(max-width:900px){.part{grid-template-columns:minmax(0,1fr)}}
 .ans{background:var(--alu);border-radius:8px;padding:20px}.ans form{margin-top:16px}.ans label{display:block;font-weight:500;margin-bottom:6px}.in2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.in2 input{font-family:inherit;font-size:18px;font-weight:500;width:130px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}
-.in2 select{font-family:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}.in2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.55;cursor:default}#nw{margin-top:12px}.chg{margin:8px 0 0;font-size:18px;font-weight:500;line-height:1.4}.lk{border:0;padding:0;min-height:0;text-decoration:underline;font-size:inherit;color:inherit}.lk:hover{background:none;color:var(--ort)}
+.in2 select{font-family:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}.in2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.55;cursor:default}.ic{width:1.35em;height:1.35em;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;overflow:visible}.ic.big{width:40px;height:40px;stroke-width:1.5}
+.gd{margin-top:34px;container-type:inline-size}.gh{font-size:22px;padding-top:12px;border-top:3px solid var(--ink)}.gd .step{align-items:center}.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}.tags span{border:1px solid var(--line);border-radius:4px;padding:2px 8px}.tags .old{border-color:var(--or);color:var(--ort)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 28px}.mods div{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px}.mods dt,.mods dd{margin:0}.mods b{font-weight:600}
+.calc .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}.calc label{margin:0;font-size:15px}.calc :is(select,input){display:block;width:100%;margin-top:6px;font-family:inherit;font-size:17px;min-height:44px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}.calc #go2{margin-top:20px}.tb{display:flex;height:22px;border-radius:4px;overflow:hidden;margin-bottom:14px;background:var(--line)}.tb i{background:var(--ink)}.tb .bn{background:var(--or)}
+.symg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:24px}.symg div{padding:6px 0}
+.drill{max-width:760px}.drill .art{margin:18px 0 20px}.bigsym{display:inline-block;padding:18px 26px;border:2px solid var(--ink);border-radius:4px}.bigsym .ic{width:72px;height:72px}.drill .q .o{grid-template-columns:repeat(2,minmax(0,1fr))}.drill #dopt .ic{width:44px;height:44px}.crop{width:100%;aspect-ratio:320/214;max-width:460px;object-fit:cover;object-position:100% 50%}.fr{display:inline-flex;margin-top:14px;border:2px solid var(--ink);font-size:20px}.fr span{padding:6px 12px;border-right:2px solid var(--ink)}.fr span:last-child{border:0}.fr em{font-style:normal;font-size:14px;border:1.5px solid currentColor;border-radius:50%;width:1.6em;height:1.6em;display:inline-grid;place-items:center}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#nw{margin-top:12px}.chg{margin:8px 0 0;font-size:18px;font-weight:500;line-height:1.4}.lk{border:0;padding:0;min-height:0;text-decoration:underline;font-size:inherit;color:inherit}.lk:hover{background:none;color:var(--ort)}
 .fb2{margin-top:10px;min-height:1.5em}.fb2.y{color:var(--ok);font-weight:500}.fb2.n{color:var(--ort)}
 .tm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.tm b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;min-width:4.2ch}
 dl.sp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}dl.sp dt{color:var(--mut)}dl.sp dd{margin:0;font-weight:500}
@@ -83,6 +89,6 @@ dl.sp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:
 <dialog id="zm" aria-label="Enlarged drawing"><button id="zc">Close</button><img alt=""></dialog>
 <script src="lessons.js"></script><script src="problems.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="variants.js"></script>
+<script src="variants.js"></script><script src="gdt.js"></script>
 <script src="app.js"></script>
 </body></html>

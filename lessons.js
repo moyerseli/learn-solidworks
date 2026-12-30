@@ -1,16 +1,49 @@
 // Course content. Each lesson is a list of blocks the page renders in order.
-// Block types: p, h, fig, steps, grid, table, list, tip, avoid, model
+// Block types: p, h, fig, steps, grid, table, list, tip, avoid, model, chart, mods, calc, keys
 window.TRACKS = [
-  { id: 'start', name: 'Get oriented', lessons: ['interface', 'thinking'] },
+  { id: 'start', name: 'Get oriented', lessons: ['setup', 'interface', 'thinking'] },
   { id: 'sketching', name: 'Sketching', lessons: ['sketch', 'relations', 'tools'] },
   { id: 'features', name: 'Core features', lessons: ['extrude', 'revolve', 'fillets', 'holes', 'patterns', 'shell', 'refgeo'] },
   { id: 'advanced', name: 'Advanced shapes', lessons: ['sweep', 'loft', 'equations', 'weldments', 'sheetmetal', 'surfaces'] },
-  { id: 'asm', name: 'Assemblies', lessons: ['mates', 'assemblies', 'context', 'jigs'] },
-  { id: 'draw', name: 'Drawings', lessons: ['drawings', 'tolerances'] },
+  { id: 'asm', name: 'Assemblies', lessons: ['mates', 'assemblies', 'context', 'jigs', 'pdm'] },
+  { id: 'draw', name: 'Drawings', lessons: ['drawings', 'tolerances', 'gdt', 'gdtmods'] },
   { id: 'check', name: 'Check, fix and analyze', lessons: ['massprops', 'troubleshoot', 'simulation', 'exam'] },
 ];
 
 window.LESSONS = {
+
+setup: { title: 'Install and set up', blurb: 'Get the student edition running and point it at your team’s files.', blocks: [
+  { p: 'Already have SOLIDWORKS working? Skip to the four settings below. They matter most if you share files with a team.' },
+  { h: 'Install' },
+  { steps: [
+    { t: 'Request the download', d: 'Go to <a href="https://www.solidworks.com/SEK" target="_blank" rel="noopener">solidworks.com/SEK</a>. Fill in your name and email, and pick Student. Under product information, choose Yes for already having a serial number, and select the version your team uses.' },
+    { t: 'Run the installer', d: 'Open the setup file and choose Install on this computer. Enter your serial number. Your team’s technical lead or your school has it.' },
+    { t: 'Upgrade or new', d: 'If an older version is installed, you choose Upgrade or Create a new installation. After an upgrade, the old version is gone.' },
+    { t: 'Check the summary page', d: 'Change the install folder if your main drive is small. If you are upgrading, open Toolbox/Hole Wizard Options and choose to use the existing Toolbox.' },
+    { t: 'Activate', d: 'Restart if asked, then open SOLIDWORKS. Choose Activate now, Automatically over the Internet, and enter your email.' } ] },
+  { avoid: 'Everyone on a team should use the same version. Files saved in a newer year do not open normally in an older one, and you cannot save them back to every older format.' },
+  { h: 'Four settings for team files' },
+  { fig: 'draw/options.svg', alt: 'System Options list with four highlighted pages', cap: 'All four are under Tools, Options, on the System Options tab. This is a simplified drawing, not a screenshot.' },
+  { steps: [
+    { t: 'Read-only references', d: 'External References: tick “Don’t prompt to save read-only referenced documents”. Without it, saving an assembly can ask you about every part you have not checked out, and tempt you to save copies under new names.', panel: ['External References', [['Don’t prompt to save', 'On']]] },
+    { t: 'Default templates', d: 'Browse to your team’s part template, assembly template and drawing template. Every new file then starts with the right units, material list and title block.', panel: ['Default Templates', [['Parts', 'Team part'], ['Assemblies', 'Team assembly'], ['Drawings', 'Size B drawing']]] },
+    { t: 'Template folder', d: 'File Locations, set the drop-down to Document Templates, click Add and pick the team’s Templates folder. Its templates then appear when you click New.', panel: ['File Locations', [['Show folders for', 'Document Templates'], ['Folders', 'Team folder, Templates']]] },
+    { t: 'Toolbox', d: 'Hole Wizard/Toolbox: set the folder to the team’s shared SOLIDWORKS Data folder and tick “Make this folder the default search location”. Everyone then uses the same bolts.', panel: ['Hole Wizard/Toolbox', [['Folder', 'Team folder, SOLIDWORKS Data'], ['Default search location', 'On']]] } ] },
+  { tip: 'Size B (11 x 17 in) drawing sheets keep the title block and notes small. To print one on letter paper, choose Scale to Fit.' },
+  { h: 'Faster keys' },
+  { p: 'Default keys are fine to start with. Many student teams use a custom set that puts sketch tools under your left hand. Here is one, with the defaults it replaces.' },
+  { keys: 1 },
+  { avoid: 'This course teaches the default keys. If you load this set, F makes a fillet and no longer zooms to fit, S opens a sketch, and Ctrl + Q draws a line and no longer rebuilds.' },
+  { h: 'Load or set keys' },
+  { list: [
+    'One at a time: Tools, Customize, Keyboard. Search for the command and type a key next to it.',
+    'All at once from a .sldreg file: close SOLIDWORKS, open Copy Settings Wizard from the Windows Start menu, choose Restore Settings, then browse to the file. Leave Saved Views unticked, pick Current User and finish.',
+    'Save your own settings first with the same wizard, using Save Settings, so you can go back.',
+    'Put commands without a key, such as Mirror Entities, on mouse gestures.'] },
+  { p: 'Practice them in <a href="#drills">Drills</a>.' },
+ ], quiz: [
+  { q: 'You save an assembly and get a pop-up for every part inside it. Which setting stops that?', o: ['Default Templates', 'Don’t prompt to save read-only referenced documents', 'File Locations', 'Toolbox folder'], a: 1, w: 'Those parts are read-only because you have not checked them out. Do not save copies.' },
+  { q: 'Your team’s templates do not show up under New. What is missing?', o: ['A serial number', 'The template folder in File Locations', 'A mouse gesture', 'Toolbox'], a: 1, w: 'Add the folder under Document Templates.' } ] },
 
 interface: { title: 'The screen and the mouse', blurb: 'Find your way around and move the model with one hand.', blocks: [
   { p: 'SOLIDWORKS looks busy, but you only use a few areas most of the time. Commands are on top, the history of your part is on the left, and the part is in the middle.' },
@@ -413,6 +446,33 @@ jigs: { title: 'Design a jig around a part', blurb: 'Locate it, hold it, guide t
   { q: 'How should bushing holes be located?', o: ['Dimensioned from the jig’s edge', 'Concentric with the workpiece’s holes', 'Dragged into place', 'Patterned at the same spacing'], a: 1, w: 'The relation guarantees that the jig matches the part, even after a change.' },
   { q: 'Why put a clearance hole in the base under each drilled hole?', o: ['To save weight', 'So the drill breaks into air and chips can fall', 'To bolt the jig down', 'For inspection'], a: 1, w: 'Without it, the drill cuts the base and packed chips lift the part.' } ] },
 
+pdm: { title: 'Share files with PDM', blurb: 'Check out, edit, check in. No more bracket_final_v3.', blocks: [
+  { p: 'PDM (product data management) keeps one master copy of every file in a vault. Only one person can edit a file at a time, and every version is kept. The folder looks like a normal one in File Explorer.' },
+  { fig: 'draw/pdm.svg', alt: 'Files move from the vault to your computer and back in four steps', cap: 'The four steps you repeat every time you work.' },
+  { steps: [
+    { t: 'Get the latest', d: 'Right-click the folder or assembly, Get Latest Version. Do this every time you sit down, or you may design around last week’s parts.' },
+    { t: 'Check out', d: 'Right-click only the files you will change, then Check Out. A file you have not checked out opens read-only.' },
+    { t: 'Work', d: 'Edit and save as usual. Your saves stay on your computer until you check in.' },
+    { t: 'Check in', d: 'Right-click, Check In, and write a short comment such as “Moved lower mount 4 mm up for clearance”. Others can now see it and edit the file.' } ] },
+  { h: 'Good habits' },
+  { list: [
+    'Check in before you leave. A checked-out file blocks everyone else.',
+    'Check out one part, not the whole car.',
+    'Rename and move files inside the vault view, so assemblies keep their links.',
+    'Undo Check Out throws away your changes and goes back to the vault’s version.',
+    'Made a mistake last week? Use History or Get Version to open an older version.'] },
+  { h: 'First-time setup' },
+  { p: 'Ask your team before you install anything. Some teams give you the vault through a different tool, or do not want the PDM client installed at all.' },
+  { steps: [
+    { t: 'Install the client', d: 'In the SOLIDWORKS installer, tick SOLIDWORKS PDM Client on the product selection page.' },
+    { t: 'Get access', d: 'Your PDM admin gives you an account, the server name and, if the server is private, a VPN connection. Connect to the VPN first.' },
+    { t: 'Add the vault', d: 'Open View Setup from the Start menu. Add the server, sign in, pick the vault and choose where the folder should go. A short path directly under C: works best.' },
+    { t: 'Open it', d: 'Open the new vault folder in File Explorer and sign in with your own account.' } ] },
+  { avoid: 'Never put server names, VPN keys or passwords in a shared document, a chat or a public site. Use your own account and a password manager.' },
+ ], quiz: [
+  { q: 'A teammate cannot edit a part you worked on yesterday. What did you forget?', o: ['To save', 'To check it in', 'To rename it', 'To get the latest version'], a: 1, w: 'It stays locked to you until you check it in.' },
+  { q: 'You only want to look at an assembly. What do you do?', o: ['Check out everything', 'Get Latest Version', 'Undo Check Out', 'Copy it to your desktop'], a: 1, w: 'That gives you a current read-only copy and leaves the files free for others.' } ] },
+
 drawings: { title: 'Drawings', blurb: 'Tell the shop exactly what to make.', blocks: [
   { p: 'A drawing is a set of linked views of the model. Change the part and the views and dimensions update. Your job is to show enough that nobody has to guess.' },
   { fig: 'draw/sheet.svg', alt: 'Example drawing sheet with labeled view types', cap: 'View types on one sheet. This layout is third angle, the US standard: the top view sits above the front view.' },
@@ -442,10 +502,57 @@ tolerances: { title: 'Fits, tolerances and GD&T', blurb: 'How close is close eno
     { t: 'Place datums', d: 'Annotation, Datum Feature. Pick the faces the part really sits on. A is the main one.' },
     { t: 'Add the frame', d: 'Annotation, Geometric Tolerance. Choose the symbol, the zone size and the datums.' },
     { t: 'Box the true position', d: 'Dimensions that locate a position-controlled hole become Basic, shown in a box. Their tolerance comes from the frame.' } ] },
+  { p: 'The full set is in <a href="#lesson-gdt">GD&T symbols</a>.' },
   { avoid: 'Do not put ±0.01 on everything. A loose default in the title block plus a few tight callouts gives a cheaper part that works better.' },
  ], quiz: [
   { q: 'A dimension has a box around it on a drawing. What is it?', o: ['A reference dimension', 'A basic dimension: exact, with the tolerance given in a frame', 'An inspection dimension', 'A maximum'], a: 1, w: 'The feature control frame carries the tolerance.' },
   { q: 'Which control fits a bolt pattern best?', o: ['Flatness', 'Position', 'Runout', 'Circularity'], a: 1, w: 'Position controls where each hole axis sits relative to the datums.' } ] },
+
+gdt: { title: 'GD&T symbols', blurb: 'All 14 symbols, what each one controls, and which need a datum.', blocks: [
+  { p: 'Plus and minus dimensions control size. GD&T (geometric dimensioning and tolerancing) controls shape, angle and location. Each symbol creates a zone, and the real surface or axis has to stay inside it.' },
+  { h: 'Read the frame left to right' },
+  { fig: 'draw/gdt_frame.svg', alt: 'Feature control frame with seven labeled parts', cap: 'In words: the hole’s axis must be within a Ø0.2 circle around its true position, when the hole is at its smallest, measured from A, then B, then C.' },
+  { h: 'Surface or axis?' },
+  { p: 'Where the frame attaches changes its meaning. This is the most common mistake.' },
+  { table: { head: ['Frame placed', 'Controls'], rows: [['Leader pointing at the surface', 'The surface itself'], ['Under or next to the size dimension', 'The axis or mid-plane'], ['Ø in front of the tolerance', 'A round zone around an axis']] } },
+  { h: 'The chart' },
+  { p: 'Left of each picture is what you see on the drawing. Right is what it means. Blue is the zone and orange is the real part, exaggerated.' },
+  { chart: 1 },
+  { tip: 'Stuck on which to use? Holes and slots: position. Curved or cast surfaces: profile. Spinning parts: runout. Faces that seal or bolt together: flatness, then parallelism or perpendicularity.' },
+  { h: 'Add it in SOLIDWORKS' },
+  { steps: [
+    { t: 'Mark the datums', d: 'Annotation tab, Datum Feature. Click the face for a surface datum. Click the size dimension to make an axis or mid-plane the datum.' },
+    { t: 'Add the frame', d: 'Annotation tab, Geometric Tolerance. Click the surface or the dimension, then choose the symbol, tolerance and datums.' },
+    { t: 'Box the location', d: 'Select the dimensions that locate the hole. In the PropertyManager, set Tolerance Type to Basic.' } ] },
+  { p: 'Test yourself in <a href="#drills">Drills</a>. For a printable chart, see <a href="https://www.gdandtbasics.com" target="_blank" rel="noopener">GD&T Basics</a>.' },
+ ], quiz: [
+  { q: 'Which group never uses a datum?', o: ['Form', 'Orientation', 'Location', 'Runout'], a: 0, w: 'Straightness, flatness, circularity and cylindricity compare a feature only with its own perfect shape.' },
+  { q: 'A flatness frame sits right under a 10 ±0.05 thickness dimension. What does it control?', o: ['The top face', 'The mid-plane of the thickness', 'Both faces', 'The hole'], a: 1, w: 'Next to the size dimension means the feature of size, so its mid-plane.' },
+  { q: 'A shaft shoulder must be square to the shaft’s axis. Which symbol?', o: ['Flatness', 'Circularity', 'Perpendicularity', 'Profile of a line'], a: 2, w: 'It holds the face at 90° to the datum axis.' } ] },
+
+gdtmods: { title: 'Bonus tolerance and modifiers', blurb: 'Get more tolerance for free when the fit allows it.', blocks: [
+  { h: 'Rule 1: size limits shape' },
+  { fig: 'draw/gdt_rule1.svg', alt: 'A bent shaft inside its envelope and a bent hole around a perfect pin', cap: 'At its maximum material size, a feature must have perfect form. So a plus and minus size already limits how bent it can be.' },
+  { h: 'Rule 2: size does not matter unless you say so' },
+  { p: 'With no letter in the frame, the tolerance stays the same whatever the feature’s real size. This is called regardless of feature size (RFS).' },
+  { h: 'M gives you a bonus' },
+  { p: 'Think of a bolt through a hole. If the hole comes out bigger, the bolt has more room, so the hole can sit further off and still fit. M lets you use that room.' },
+  { table: { head: ['Hole Ø10.0 to Ø10.3, position Ø0.2 with M', 'Bonus', 'Allowed in total'], rows: [['Measures 10.0 (smallest hole, MMC)', '0', 'Ø0.2'], ['Measures 10.1', '0.1', 'Ø0.3'], ['Measures 10.3 (biggest hole)', '0.3', 'Ø0.5']] } },
+  { list: ['<b>Bonus</b> = how far the real size is from MMC (or from LMC, with L).', '<b>Total</b> = stated tolerance + bonus.', '<b>Bolts that just need to fit:</b> use M.', '<b>Thin wall next to a hole:</b> use L.', '<b>Bearings, dowels, precise location:</b> use neither.'] },
+  { h: 'Virtual condition: the worst case' },
+  { p: 'This is the boundary the mating part must clear. It never changes, so you can build a simple go gauge to it.' },
+  { table: { head: ['Feature', 'With M', 'With L'], rows: [['Hole', 'Smallest hole - tolerance', 'Biggest hole + tolerance'], ['Pin', 'Biggest pin + tolerance', 'Smallest pin - tolerance']] } },
+  { h: 'Try the numbers' },
+  { calc: 1 },
+  { h: 'Every other modifier' },
+  { mods: 1 },
+  { avoid: 'M and L only work on features with a size, such as holes, pins, slots and tabs. A flat face has no size, so it cannot earn a bonus.' },
+  { h: 'Measured position error' },
+  { p: 'An inspector reports how far off a hole is in X and Y. Convert it to a diameter before you compare it: error = 2 x √(X² + Y²). Off by 0.06 and 0.08 is a Ø0.2 error, not 0.1.' },
+ ], quiz: [
+  { q: 'Hole Ø8.0 to Ø8.2, position Ø0.1 with M. The hole measures 8.15. What is the total tolerance?', o: ['Ø0.10', 'Ø0.15', 'Ø0.25', 'Ø0.30'], a: 2, w: 'MMC is 8.0, so the bonus is 0.15. Add the stated 0.1.' },
+  { q: 'Pin Ø6.0 max, perpendicularity Ø0.05 with M. What is the virtual condition?', o: ['5.95', '6.00', '6.05', '6.10'], a: 2, w: 'The biggest pin plus the tolerance. A hole gauge of 6.05 would accept every good pin.' },
+  { q: 'Which one should not use M?', o: ['A clearance hole pattern', 'A bearing seat', 'A bolt slot', 'A stud that passes through a cover'], a: 1, w: 'A bearing needs accurate location at any size, not just clearance.' } ] },
 
 massprops: { title: 'Material, mass and measuring', blurb: 'The fastest way to prove your model is right.', blocks: [
   { p: 'If your mass matches a known answer, your geometry is almost certainly right. The certification exam is graded this way, and so is every practice part on this site.' },

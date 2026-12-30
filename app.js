@@ -4,7 +4,7 @@ const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 const L = window.LESSONS, T = window.TRACKS, P = window.PROBLEMS;
 const order = T.flatMap(t => t.lessons), partById = Object.fromEntries(P.map(p => [p.id, p]));
 const thumb = { interface: 'v_iso', thinking: 'planes', extrude: 'ex4', revolve: 'rv3', fillets: 'fl2', holes: 'hw1', patterns: 'pl2', shell: 'sl4', refgeo: 'rg3', sweep: 'sw4', loft: 'lf3', equations: 'cf1', weldments: 'wd4', sheetmetal: 'sm4', surfaces: 'sf2', mates: 'mt4', assemblies: 'ax1', context: 'ct3', jigs: 'jg6', massprops: 'ms1', simulation: 'fe2', exam: 'p_mount' };
-const thumbSvg = { sketch: 'sk3', relations: 'rel_tangent', tools: 'tool_pattern', drawings: 'sheet', tolerances: 'gdt', troubleshoot: 'sk4' };
+const thumbSvg = { setup: 'options', pdm: 'pdm', gdt: 'g_pos', gdtmods: 'gdt_rule1', sketch: 'sk3', relations: 'rel_tangent', tools: 'tool_pattern', drawings: 'sheet', tolerances: 'gdt', troubleshoot: 'sk4' };
 const lessonImg = id => thumb[id] ? `<img class="shot" src="img/${thumb[id]}.webp" alt="" loading="lazy">` : `<img class="paper" src="draw/${thumbSvg[id]}.svg" alt="" loading="lazy">`;
 const partImg = p => p.kind === 'part' || p.kind === 'asm' ? `<img class="shot" src="img/p_${p.id}.webp" alt="" loading="lazy">` : p.kind === 'sheet' ? '<img class="shot" src="img/sm3.webp" alt="" loading="lazy">' : p.kind === 'weld' ? '<img class="shot" src="img/wd3.webp" alt="" loading="lazy">' : p.kind === 'sim' ? '<img class="shot" src="img/fe1.webp" alt="" loading="lazy">' : `<img class="paper" src="draw/${p.draw}.svg" alt="" loading="lazy">`;
 const levels = ['', 'Level 1: sketches and simple extrudes', 'Level 2: turned parts and patterns', 'Level 3: combined features', 'Level 4: advanced shapes, assemblies and analysis', 'Level 5: jigs and parts built off other parts'];
@@ -89,14 +89,89 @@ const pm = p => p ? `<div class="pm"><b>${p[0]}<i aria-hidden="true"><span style
 const pic = (src, alt, w) => `<img class="${/svg$/.test(src) ? 'paper' : 'shot'}${w ? ' wide' : ''}" src="${src}" alt="${alt || ''}" loading="lazy">`;
 const step = (s, i) => `<div class="step${s.img ? '' : ' tx'}">${s.img ? pic(/\//.test(s.img) ? s.img : `img/${s.img}.webp`, `Step ${i + 1}: ${s.t || ''}`) : ''}<div>${s.t ? `<h3><span class="n">${i + 1}</span> ${s.t}</h3>` : `<span class="n">${i + 1}</span>`}<p>${s.d}</p>${pm(s.panel)}</div></div>`;
 const block = b => b.p ? `<p>${b.p}</p>` : b.h ? `<h2>${b.h}</h2>`
-  : b.fig ? `<figure>${/(ui|sheet)\.svg/.test(b.fig) ? `<button class="zoom" aria-label="Enlarge picture">${pic(b.fig, b.alt)}</button>` : pic(b.fig, b.alt)}<figcaption>${b.cap}</figcaption></figure>`
+  : b.fig ? `<figure>${/(ui|sheet|options|pdm|gdt_frame|gdt_rule1)\.svg/.test(b.fig) ? `<button class="zoom" aria-label="Enlarge picture">${pic(b.fig, b.alt)}</button>` : pic(b.fig, b.alt)}<figcaption>${b.cap}</figcaption></figure>`
   : b.steps ? `<div>${b.steps.map(step).join('')}</div>`
   : b.grid ? `<div class="g">${b.grid.map(g => `<div>${pic(g.img, g.t)}<h3>${g.t}</h3><p>${g.d}</p></div>`).join('')}</div>`
   : b.list ? `<ul>${b.list.map(x => `<li>${x}</li>`).join('')}</ul>`
   : b.table ? `<div class="scroll"><table><thead><tr>${b.table.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
   : b.model ? `<div class="model" data-m="${b.model}" data-f="${b.fallback}"><div class="view"><img class="fb" src="${b.fallback}" alt=""></div><div class="ro" style="margin-top:14px"><b></b><span class="mut">${b.say}</span></div><input type="range" id="md-${b.model}" min="0" value="0" step="1" aria-label="Build step"></div>`
+  : b.chart ? chart() : b.mods ? mods() : b.calc ? calcBox() : b.keys ? keys()
   : b.tip ? `<div class="tip"><h3>Tip</h3><p>${b.tip}</p></div>` : b.avoid ? `<div class="avoid"><h3>Watch out</h3><p>${b.avoid}</p></div>` : '';
 const sideList = id => T.map(t => `<h3>${t.name}</h3>${t.lessons.map(l => `<a href="#lesson-${l}" class="${S.l[l] ? 'ok' : ''}"${l === id ? ' aria-current="page"' : ''}>${L[l].title}</a>`).join('')}`).join('');
+
+/* ---------- GD&T chart, modifiers, calculator and keybinds (used in lessons and on the reference page) ---------- */
+const GD = window.GDT, rowsAll = GD.flatMap(g => g.rows.map(r => ({ ...r, g: g.g })));
+const ic = (id, big) => `<svg class="ic${big ? ' big' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYM[id]}"/></svg>`;
+const full = r => r.n + (r.sub ? ' ' + r.sub : '');
+const DAT = ['No datum', 'Needs a datum', 'Datum optional'];
+const chart = () => GD.map(g => `<section class="gd"><h3 class="gh">${g.g}</h3><p class="mut">${g.note}</p>${g.rows.map(r => `<div class="step"><img class="paper" src="draw/g_${r.id}.svg" alt="${full(r)}: drawing callout and the zone it creates" loading="lazy"><div><h3>${ic(r.sym)} ${full(r)}</h3><p>${r.d}</p><p class="mut">${r.old ? '' : 'Good for: '}${r.use}.</p><p class="tags"><span>${DAT[r.dat]}</span><span>${r.mod ? 'M or L allowed' : 'No M or L'}</span>${r.old ? '<span class="old">Removed in ASME Y14.5-2018</span>' : ''}</p></div></div>`).join('')}</section>`).join('');
+const mods = () => `<dl class="mods">${GMODS.map(m => `<div><dt><svg class="ic big" viewBox="0 0 24 24" aria-hidden="true">${m[0]}</svg></dt><dd><b>${m[1]}</b><br>${m[2]}</dd></div>`).join('')}</dl>`;
+const keys = () => `<div class="ref">${TEAMKEYS.map(([h, r]) => `<section><h3 style="margin-bottom:8px">${h}</h3><table><tbody>${r.map(x => `<tr><td><kbd>${x[0]}</kbd></td><td>${x[1]}${x[2] ? `<br><span class="mut" style="font-size:14px">replaces ${x[2]}</span>` : ''}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>`;
+const calcBox = () => `<form class="ans calc" id="gc"><div class="cg"><label>Feature<select id="gk"><option value="h">Hole or slot</option><option value="p">Pin or tab</option></select></label><label>Modifier<select id="gm"><option value="M">M (MMC)</option><option value="L">L (LMC)</option><option value="">None</option></select></label><label>Smallest allowed size<input id="g1" inputmode="decimal"></label><label>Biggest allowed size<input id="g2" inputmode="decimal"></label><label>Tolerance in the frame<input id="gt" inputmode="decimal"></label><label>Measured size<input id="ga" inputmode="decimal"></label></div><div id="go2" role="status"></div></form>`;
+const r3 = x => String(+x.toFixed(3));
+/* k: 'h' or 'p'; returns the numbers behind bonus tolerance and virtual condition */
+function geo(k, m, lo, hi, t, a) {
+  const hole = k === 'h', mmc = hole ? lo : hi, lmc = hole ? hi : lo, bonus = m === 'M' ? Math.abs(a - mmc) : m === 'L' ? Math.abs(a - lmc) : 0;
+  return { mmc, lmc, bonus, total: t + bonus, vc: m === 'M' ? (hole ? mmc - t : mmc + t) : m === 'L' ? (hole ? lmc + t : lmc - t) : null };
+}
+function wireCalc() {
+  if (!$('#gc')) return; const c = S.d._c = S.d._c || { gk: 'h', gm: 'M', g1: '10', g2: '10.3', gt: '0.2', ga: '10.1' }, ids = ['gk', 'gm', 'g1', 'g2', 'gt', 'ga'];
+  const run = () => {
+    for (const i of ids) c[i] = $('#' + i).value; local(); const [lo, hi, t, a] = ['g1', 'g2', 'gt', 'ga'].map(i => parseFloat(c[i])), out = $('#go2');
+    if (![lo, hi, t, a].every(isFinite)) { out.innerHTML = '<p>Fill in every box with a number.</p>'; return; }
+    if (lo > hi) { out.innerHTML = '<p class="fb2 n">The smallest size is bigger than the biggest size.</p>'; return; }
+    if (a < lo - 1e-9 || a > hi + 1e-9) { out.innerHTML = '<p class="fb2 n">The measured size is outside its limits, so the part fails on size alone.</p>'; return; }
+    const g = geo(c.gk, c.gm, lo, hi, t, a), mx = g.total || 1;
+    out.innerHTML = `<div class="tb"><i style="width:${t / mx * 100}%"></i><i class="bn" style="width:${g.bonus / mx * 100}%"></i></div><dl class="sp"><dt>Stated tolerance</dt><dd>${r3(t)}</dd><dt>Bonus</dt><dd>${r3(g.bonus)}</dd><dt>Total allowed</dt><dd>${r3(g.total)}</dd><dt>MMC, LMC</dt><dd>${r3(g.mmc)}, ${r3(g.lmc)}</dd><dt>Virtual condition</dt><dd>${g.vc === null ? 'Only fixed when you use M or L' : r3(g.vc)}</dd></dl>`;
+  };
+  for (const i of ids) { $('#' + i).value = c[i]; $('#' + i).addEventListener('input', run); } $('#gc').onsubmit = e => e.preventDefault(); run();
+}
+
+/* ---------- Drills: symbols, tolerance numbers and shortcuts ---------- */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const four = (right, pool) => shuffle([right, ...shuffle([...new Set(pool)].filter(x => x !== right)).slice(0, 3)]);
+function askSymbol() {
+  const r = pick(rowsAll), t = Math.floor(Math.random() * 5), names = [...new Set(rowsAll.map(x => x.n))];
+  if (t === 0) return { q: 'What is this symbol called?', art: `<div class="bigsym">${ic(r.sym, 1)}</div>`, o: four(r.n, names), a: r.n, w: r.d };
+  if (t === 1) return { q: 'Which control creates this zone?', art: `<img class="paper crop" src="draw/g_${r.id}.svg" alt="A tolerance zone">`, o: four(r.n, names), a: r.n, w: r.d };
+  if (t === 2) { const s = [...new Set(rowsAll.map(x => x.sym))], id = r.sym; return { q: `Pick the symbol for ${r.n.toLowerCase()}.`, art: '', o: four(id, s), a: id, w: r.d, sym: 1 }; }
+  if (t === 3) return { q: `Does ${full(r).toLowerCase()} use a datum?`, art: `<div class="bigsym">${ic(r.sym, 1)}</div>`, o: ['Never', 'Always', 'Optional'], a: ['Never', 'Always', 'Optional'][r.dat], w: r.dat === 0 ? 'Form controls compare a feature only with its own perfect shape.' : r.dat === 2 ? 'Without a datum, profile controls only shape. With datums, it also controls angle and location.' : 'It is always measured from a datum.' };
+  return { q: `Can ${full(r).toLowerCase()} use M or L?`, art: `<div class="bigsym">${ic(r.sym, 1)}</div>`, o: ['Yes', 'No'], a: r.mod ? 'Yes' : 'No', w: r.mod ? 'It controls an axis or mid-plane of something with a size, so it can earn a bonus.' : 'It controls a surface, or the control does not allow material modifiers.' };
+}
+function askNumber() {
+  const t = Math.floor(Math.random() * 4);
+  if (t === 3) { const x = .02 + Math.floor(Math.random() * 14) * .01, y = .02 + Math.floor(Math.random() * 14) * .01; return { q: 'What is the position error, as a diameter?', art: `<ul class="chg"><li>Hole is off by ${r3(x)} mm in X</li><li>Hole is off by ${r3(y)} mm in Y</li></ul>`, v: 2 * Math.hypot(x, y), tol: .0025, u: 'mm', w: `2 x √(${r3(x)}² + ${r3(y)}²) = ${r3(2 * Math.hypot(x, y))}` }; }
+  const k = pick(['h', 'p']), m = pick(['M', 'M', 'L']), nom = pick([6, 8, 10, 12, 16, 20, 25]), span = pick([.1, .15, .2, .3]), lo = k === 'h' ? nom : nom - span, hi = k === 'h' ? nom + span : nom, tol = pick([.05, .1, .2, .25]), n = Math.round(span * 100), a = lo + (1 + Math.floor(Math.random() * (n - 1))) * .01, g = geo(k, m, lo, hi, tol, a), f = k === 'h' ? 'Hole' : 'Pin';
+  const frame = `<div class="fr"><span>${ic('pos')}</span><span>Ø${r3(tol)} <em>${m}</em></span><span>A</span><span>B</span><span>C</span></div>`, spec = `<ul class="chg"><li>${f} Ø${lo.toFixed(2)} to Ø${hi.toFixed(2)}</li>${t < 2 ? `<li>Measured size Ø${a.toFixed(2)}</li>` : ''}</ul>${frame}`;
+  if (t === 0) return { q: 'What is the bonus tolerance?', art: spec, v: g.bonus, tol: .0011, u: 'mm', w: `${m === 'M' ? 'MMC' : 'LMC'} is ${r3(m === 'M' ? g.mmc : g.lmc)}. The measured size is ${r3(g.bonus)} away from it.` };
+  if (t === 1) return { q: 'What is the total position tolerance for this part?', art: spec, v: g.total, tol: .0011, u: 'mm', w: `Stated ${r3(tol)} + bonus ${r3(g.bonus)} = ${r3(g.total)}. ${m === 'M' ? 'MMC' : 'LMC'} is ${r3(m === 'M' ? g.mmc : g.lmc)}.` };
+  const plus = (m === 'M') !== (k === 'h'); return { q: 'What is the virtual condition?', art: spec, v: g.vc, tol: .0011, u: 'mm', w: `${m === 'M' ? 'MMC' : 'LMC'} ${r3(m === 'M' ? g.mmc : g.lmc)} ${plus ? '+' : '-'} tolerance ${r3(tol)} = ${r3(g.vc)}.` };
+}
+const KEYS = TEAMKEYS.flatMap(g => g[1]);
+function askKey() { const k = pick(KEYS); return { q: `Press the key for ${k[1]}`, art: '<p class="mut">Use your keyboard, or click an answer.</p>', o: four(k[0], KEYS.map(x => x[0])), a: k[0], w: `${k[0]} is ${k[1]}.${k[2] ? ` It replaces the default: ${k[2]}.` : ''}`, key: 1 }; }
+const MODES = { sym: ['GD&T symbols', askSymbol, 'Name the symbol, read the zone, and know which ones need a datum.', '#lesson-gdt'], num: ['Tolerance numbers', askNumber, 'Work out bonus tolerance, virtual condition and position error.', '#lesson-gdtmods'], key: ['Shortcuts', askKey, 'The optional team keybinds from the setup lesson, not the defaults.', '#lesson-setup'] };
+let Q = null;
+function drills() {
+  const mode = MODES[S.d._m] ? S.d._m : 'sym', M = MODES[mode], sc = S.d._g = S.d._g || {}, my = sc[mode] = sc[mode] || { n: 0, s: 0, b: 0 }; Q = M[1](); let tries = 0, over = false;
+  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Drills</h1><p style="margin:16px 0 22px;font-size:18px">${M[2]}</p><div class="in2" id="dm" role="group" aria-label="Drill">${Object.entries(MODES).map(([k, v]) => `<button data-m="${k}" aria-pressed="${k === mode}">${v[0]}</button>`).join('')}</div></div></div>
+  <div class="band"><div class="in drill"><h2 id="dq">${Q.q}</h2><div class="art">${Q.art}</div>${Q.o ? `<div class="q" style="border:0;padding:0"><div class="o" id="dopt">${Q.o.map(o => `<button data-v="${o}"${Q.sym ? ` aria-label="Symbol option"` : ''}>${Q.sym ? ic(o, 1) : Q.key ? `<kbd>${o}</kbd>` : o}</button>`).join('')}</div></div>` : `<form id="df" class="in2"><label for="dv" class="vh">Answer</label><input id="dv" inputmode="decimal" autocomplete="off"><span>${Q.u}</span><button class="pri">Check</button></form>`}
+  <p class="fb2" role="status" id="dr"></p><div id="dn2"></div><p class="mut" id="ds" style="margin-top:24px"></p><p style="margin-top:8px"><a href="${M[3]}">Review the lesson</a></p></div></div>`;
+  const out = $('#dr'), stats = () => { $('#ds').textContent = `${my.n} right, ${my.s} in a row on the first try, best run ${my.b}.`; }; stats();
+  const say = (ok, m) => { out.className = 'fb2 ' + (ok ? 'y' : 'n'); out.textContent = m; };
+  const win = () => { over = true; my.n++; my.s = tries ? 0 : my.s + 1; my.b = Math.max(my.b, my.s); local(); stats(); say(1, 'Correct. ' + Q.w); $('#dn2').innerHTML = '<button class="pri" id="dx">Next question</button>'; $('#dx').onclick = () => drills(); $('#dx').focus(); };
+  const miss = m => { tries++; my.s = 0; local(); stats(); say(0, m); };
+  $('#dm').onclick = e => { const m = e.target.dataset.m; if (m) { S.d._m = m; local(); drills(); } };
+  if (Q.o) {
+    const tryIt = v => { if (over) return; const b = [...app.querySelectorAll('#dopt button')].find(x => x.dataset.v === v); if (v === Q.a) { for (const x of app.querySelectorAll('#dopt button')) x.disabled = true; if (b) b.classList.add('good'); win(); } else { if (b) { b.classList.add('bad'); b.disabled = true; } miss(Q.key ? `${v} is not it. Try again.` : 'Not that one. Try again.'); } };
+    $('#dopt').onclick = e => { const b = e.target.closest('button'); if (b) tryIt(b.dataset.v); }; Q.tryIt = tryIt;
+  } else $('#df').onsubmit = e => { e.preventDefault(); if (over) return; const v = parseFloat($('#dv').value.replace(/[,Øø]/g, '')); if (!isFinite(v)) return say(0, 'Enter a number.'); if (Math.abs(v - Q.v) <= Q.tol) { $('#dv').disabled = true; win(); } else miss(tries ? `Here is how: ${Q.w} Type it in to go on.` : 'Not right. Check whether you used the biggest or smallest size, then try again.'); };
+}
+addEventListener('keydown', e => {
+  if (route() !== 'drills' || !Q || !Q.key || !Q.tryIt || $('#dx') || e.altKey || e.metaKey) return;
+  const k = /^Key[A-Z]$/.test(e.code) ? e.code[3] : /^F\d+$/.test(e.key) ? e.key : ''; if (!k) return;
+  const s = (e.ctrlKey ? 'Ctrl + ' : '') + (e.shiftKey ? 'Shift + ' : '') + k; if (e.ctrlKey && !KEYS.some(x => x[0] === s)) return;
+  e.preventDefault(); Q.tryIt(s);
+});
 
 /* ---------- pages ---------- */
 function home() {
@@ -126,6 +201,7 @@ function lesson(id) {
     const r = $('input', m), n = $('b', m); if (!v) { r.remove(); n.remove(); return; }
     r.max = v.labels.length - 1; const f = () => { v.show(+r.value); n.textContent = v.labels[+r.value]; }; r.addEventListener('input', f); r.value = Math.min(2, v.labels.length - 1); f();
   });
+  wireCalc();
   let right = 0;
   $('#qz').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const box = b.closest('.q'), q = l.quiz[+box.dataset.q], ok = +b.dataset.o === q.a;
@@ -135,7 +211,7 @@ function lesson(id) {
   };
 }
 function practice() {
-  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Practice</h1><p style="margin:16px 0 22px;font-size:18px">Model the part from its drawing, set the material, and enter its weight from Evaluate, Mass Properties. A part only counts as solved when the weight is right. All dimensions are in millimeters.</p><div class="row"><button class="pri" id="rnd">Pick one I have not solved</button><a class="btn" href="#weight">Take the Weight Test</a></div></div></div><div class="band"><div class="in">${[1, 2, 3, 4, 5].map(n => `<div class="track"><h3>${levels[n]}</h3><div class="cards">${P.filter(p => p.level === n).map(partCard).join('')}</div></div>`).join('')}</div></div>`;
+  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Practice</h1><p style="margin:16px 0 22px;font-size:18px">Model the part from its drawing, set the material, and enter its weight from Evaluate, Mass Properties. A part only counts as solved when the weight is right. All dimensions are in millimeters.</p><div class="row"><button class="pri" id="rnd">Pick one I have not solved</button><a class="btn" href="#weight">Take the Weight Test</a><a class="btn" href="#drills">Drills: GD&T and shortcuts</a></div></div></div><div class="band"><div class="in">${[1, 2, 3, 4, 5].map(n => `<div class="track"><h3>${levels[n]}</h3><div class="cards">${P.filter(p => p.level === n).map(partCard).join('')}</div></div>`).join('')}</div></div>`;
   $('#rnd').onclick = () => { const left = P.filter(p => !solved(p)), a = left.length ? left : P; location.hash = 'part-' + a[Math.floor(Math.random() * a.length)].id; };
 }
 const DENS = [['AISI 1020', 7900], ['1060 or 6061 Alloy', 2700], ['Plain Carbon Steel', 7800], ['ABS', 1020], ['AISI 304', 8000], ['no material (1000 kg/m³)', 1000]];
@@ -228,9 +304,12 @@ function weight() {
   $('#lv').onclick = e => { const l = e.target.dataset.l; if (l === undefined || +l === r.lv) return; newRound(+l, r.id); weight(); };
 }
 function reference() {
-  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Reference</h1><p style="margin-top:16px;font-size:18px">Default shortcuts, material densities, drill sizes and terms. Keep it open on a second screen.</p></div></div><div class="band"><div class="in"><div class="ref">${SHORTCUTS.map(([h, r]) => `<section><h2 style="font-size:22px;margin-bottom:10px">${h}</h2><table><tbody>${r.map(x => `<tr><td><kbd>${x[0]}</kbd></td><td>${x[1]}</td></tr>`).join('')}</tbody></table></section>`).join('')}
+  bar();
+  app.innerHTML = `<div class="band" style="background:var(--alu)"><div class="in"><h1>Reference</h1><p style="margin-top:16px;font-size:18px">Default shortcuts, material densities, drill sizes, GD&T symbols and terms. Keep it open on a second screen.</p></div></div><div class="band"><div class="in"><div class="ref">${SHORTCUTS.map(([h, r]) => `<section><h2 style="font-size:22px;margin-bottom:10px">${h}</h2><table><tbody>${r.map(x => `<tr><td><kbd>${x[0]}</kbd></td><td>${x[1]}</td></tr>`).join('')}</tbody></table></section>`).join('')}
   <section><h2 style="font-size:22px;margin-bottom:10px">Densities used here</h2><table><tbody>${[['1060 and 6061 Alloy', '2,700'], ['AISI 1020', '7,900'], ['AISI 304', '8,000'], ['Plain Carbon Steel', '7,800'], ['ABS', '1,020']].map(r => `<tr><td>${r[0]}</td><td>${r[1]} kg/m³</td></tr>`).join('')}</tbody></table><p class="mut" style="margin-top:10px;font-size:15px">If your library shows a different density, trust the number on the problem page. Copy the material into a custom library and edit the density.</p></section>
   <section><h2 style="font-size:22px;margin-bottom:10px">Metric clearance and tap drills</h2><table><thead><tr><th>Thread</th><th>Clearance</th><th>Tap drill</th></tr></thead><tbody>${[['M3 x 0.5', '3.4', '2.5'], ['M4 x 0.7', '4.5', '3.3'], ['M5 x 0.8', '5.5', '4.2'], ['M6 x 1', '6.6', '5.0'], ['M8 x 1.25', '9.0', '6.8'], ['M10 x 1.5', '11.0', '8.5'], ['M12 x 1.75', '13.5', '10.2']].map(r => `<tr><td>${r[0]}</td><td>${r[1]} mm</td><td>${r[2]} mm</td></tr>`).join('')}</tbody></table></section></div>
+  <h2 style="margin:52px 0 6px">GD&T symbols</h2><p class="mut" style="margin-bottom:16px">Pictures and details are in <a href="#lesson-gdt">the GD&T lesson</a>.</p><div class="symg">${GD.map(g => `<section><h3>${g.g}</h3>${[...new Map(g.rows.map(r => [r.sym, r])).values()].map(r => `<div>${ic(r.sym)} ${r.n}${r.old ? ' <span class="mut">(removed 2018)</span>' : ''}</div>`).join('')}</section>`).join('')}</div>
+  <h2 style="margin:52px 0 6px">Team shortcuts (optional)</h2><p class="mut" style="margin-bottom:16px">A custom set, not the defaults above. <a href="#lesson-setup">How to load it</a>.</p>${keys()}
   <h2 style="margin:52px 0 12px">Terms</h2><label for="gs" class="mut">Find a term</label><div class="in2"><input id="gs" type="search" style="width:min(100%,320px)"></div><dl class="sp" id="gl" style="margin-top:18px"></dl>
   <div style="margin-top:52px"><h2 style="font-size:22px;margin-bottom:12px">Your progress</h2><p id="rp"></p><p style="margin-top:12px"><button id="rs">Reset progress</button></p></div></div></div>`;
   const gl = () => { const q = $('#gs').value.toLowerCase(), r = GLOSSARY.filter(g => (g[0] + g[1]).toLowerCase().includes(q)); $('#gl').innerHTML = r.length ? r.map(g => `<dt style="color:var(--ink);font-weight:500">${g[0]}</dt><dd style="font-weight:400">${g[1]}</dd>`).join('') : '<dt>No match</dt>'; }; $('#gs').oninput = gl; gl();
@@ -249,7 +328,7 @@ function draw() {
   const r = route(); clearInterval(tick); while (views.length) views.pop().kill();
   const [k, id] = [r.split('-')[0], r.slice(r.indexOf('-') + 1)]; let nav = '';
   if (k === 'lesson' && L[id]) { lesson(id); nav = 'lessons'; } else if (k === 'part' && partById[id]) { part(id); nav = 'practice'; }
-  else if (r === 'practice') { practice(); nav = r; } else if (r === 'weight') { weight(); nav = r; } else if (r === 'reference') { reference(); nav = r; }
+  else if (r === 'practice') { practice(); nav = r; } else if (r === 'drills') { drills(); nav = r; } else if (r === 'weight') { weight(); nav = r; } else if (r === 'reference') { reference(); nav = r; }
   else { home(); if (r === 'lessons') nav = r; }
   for (const a of document.querySelectorAll('header a[data-n]')) a.dataset.n === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   bar(); if (r !== lastR) { if (r === 'lessons') $('#lessons-list').scrollIntoView(); else scrollTo(0, 0); } lastR = r;
